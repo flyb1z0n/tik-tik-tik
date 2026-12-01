@@ -11,12 +11,13 @@ private enum Palette {
     static let textHover = Color(white: 0.67)
     static let footer = Color(white: 0.23)
     static let footerHover = Color(white: 0.6)
+    static let primary = Color(white: 0.55)
+    static let primaryHover = Color(white: 0.9)
 }
 
 struct ContentView: View {
     @ObservedObject var model: TimerModel
     var onHover: (Bool) -> Void
-    var onHide: () -> Void
 
     var body: some View {
         VStack(spacing: 0) {
@@ -29,16 +30,14 @@ struct ContentView: View {
             HStack(spacing: 0) {
                 ForEach(Array(TimerModel.presets.enumerated()), id: \.element) { i, m in
                     if i > 0 { Spacer(minLength: 0) }
-                    PresetButton(minutes: m, selected: m == model.minutes) { model.start(minutes: m) }
+                    PresetButton(minutes: m, selected: m == model.minutes, enabled: !model.isLocked) { model.select(minutes: m) }
                 }
             }
             .padding(.top, 16)
             HStack(spacing: 6) {
-                FooterButton(title: primaryTitle) { model.toggle() }
+                FooterButton(title: primaryTitle, emphasized: true) { model.toggle() }
                 Text("·")
-                FooterButton(title: "reset") { model.reset() }
-                Text("·")
-                FooterButton(title: "hide", action: onHide)
+                FooterButton(title: "reset", flashing: model.resetFlash) { model.reset() }
             }
             .font(.system(size: 9.5, design: .monospaced))
             .foregroundStyle(Palette.footer)
@@ -133,13 +132,14 @@ final class HoverState: ObservableObject {
 struct PresetButton: View {
     let minutes: Int
     let selected: Bool
+    let enabled: Bool
     let action: () -> Void
     @StateObject private var hover = HoverState()
 
     var body: some View {
         Text(String(format: "%02d", minutes))
             .font(.system(size: 10.5, design: .monospaced))
-            .foregroundStyle(selected ? Color.white : hover.on ? Palette.textHover : Palette.text)
+            .foregroundStyle(selected ? Color.white : hover.on && enabled ? Palette.textHover : Palette.text)
             .overlay(alignment: .top) {
                 if selected {
                     Circle().fill(.white).frame(width: 3, height: 3).offset(y: -7)
@@ -155,12 +155,16 @@ struct PresetButton: View {
 
 struct FooterButton: View {
     let title: String
+    var emphasized = false
+    var flashing = false
     let action: () -> Void
     @StateObject private var hover = HoverState()
 
     var body: some View {
         Text(title)
-            .foregroundStyle(hover.on ? Palette.footerHover : Palette.footer)
+            .foregroundStyle(flashing ? Color.white
+                : emphasized ? (hover.on ? Palette.primaryHover : Palette.primary)
+                : (hover.on ? Palette.footerHover : Palette.footer))
             .contentShape(Rectangle())
             .onHover { hover.on = $0 }
             .onTapGesture(perform: action)

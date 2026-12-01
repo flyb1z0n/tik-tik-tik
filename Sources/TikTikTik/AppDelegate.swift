@@ -48,7 +48,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             guard let self else { return event }
             return handleKey(event) ? nil : event
         }
-        showWindow()
+        // Give the menu bar a moment to place the item so the window can open under it.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { self.showWindow() }
         // Testing aid: `open tik-tik-tik.app --args -secondsLeft 5` starts a 5-minute timer with 5s to go.
         let secondsLeft = UserDefaults.standard.double(forKey: "secondsLeft")
         if secondsLeft > 0 { model.start(minutes: 5, secondsLeft: secondsLeft) }
@@ -63,8 +64,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func makeWindow() -> TikWindow {
         let root = ContentView(model: model,
-                               onHover: { [weak self] in self?.setTrafficLights(visible: $0) },
-                               onHide: { [weak self] in self?.hideWindow() })
+                               onHover: { [weak self] in self?.setTrafficLights(visible: $0) })
         let hosting = NSHostingController(rootView: root)
         hosting.sizingOptions = .preferredContentSize
         let w = TikWindow(contentRect: .zero,
@@ -82,8 +82,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         w.collectionBehavior = [.moveToActiveSpace]
         w.standardWindowButton(.zoomButton)?.isEnabled = false
         w.onHide = { [weak self] in self?.hideWindow() }
-        w.center()
-        w.setFrameAutosaveName("TikMainWindow")
         setTrafficLights(visible: false, in: w)
         return w
     }
@@ -97,9 +95,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    /// Shows the window just below the menu-bar item, on whichever screen that item is on.
     private func showWindow() {
+        if let anchor = status.buttonFrame, let visible = status.screen?.visibleFrame {
+            let size = window.frame.size
+            let x = min(max(anchor.midX - size.width / 2, visible.minX + 8), visible.maxX - size.width - 8)
+            window.setFrameOrigin(NSPoint(x: x, y: anchor.minY - 8 - size.height))
+        } else {
+            window.center()
+        }
+        // An inactive app can't take focus on its own, so bring the window up regardless first.
+        window.orderFrontRegardless()
+        window.makeKey()
         NSApp.activate()
-        window.makeKeyAndOrderFront(nil)
     }
 
     private func hideWindow() {
@@ -110,7 +118,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if model.state == .done {
             model.reset()
             showWindow()
-        } else if window.isVisible && window.isKeyWindow {
+        } else if window.isVisible && window.isKeyWindow && NSApp.isActive {
             hideWindow()
         } else {
             showWindow()
@@ -129,7 +137,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         let chars = event.charactersIgnoringModifiers ?? ""
         if let n = Int(chars), (1...TimerModel.presets.count).contains(n) {
-            model.start(minutes: TimerModel.presets[n - 1])
+            model.select(minutes: TimerModel.presets[n - 1])
         } else if chars == " " || event.keyCode == 36 {
             model.toggle()
         } else if chars == "r" {
@@ -146,17 +154,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func statusMenu() -> NSMenu {
         let menu = NSMenu()
+        menu.autoenablesItems = false
         for m in TimerModel.presets {
-            let item = ActionMenuItem("\(m) min") { [weak self] in self?.model.start(minutes: m) }
-            item.state = model.minutes == m && model.state != .idle ? .on : .off
+            let item = ActionMenuItem("\(m) min") { [weak self] in self?.model.select(minutes: m) }
+            item.state = model.minutes == m ? .on : .off
+            if model.isLocked { item.isEnabled = false }
             menu.addItem(item)
         }
         menu.addItem(.separator())
         switch model.state {
+        case .idle: menu.addItem(ActionMenuItem("Start \(model.minutes) min") { [weak self] in self?.model.toggle() })
         case .running: menu.addItem(ActionMenuItem("Pause") { [weak self] in self?.model.toggle() })
         case .paused: menu.addItem(ActionMenuItem("Resume") { [weak self] in self?.model.toggle() })
         case .done: menu.addItem(ActionMenuItem("Stop Alarm") { [weak self] in self?.model.reset() })
-        case .idle: break
         }
         if model.state != .idle {
             menu.addItem(ActionMenuItem("Reset") { [weak self] in self?.model.reset() })

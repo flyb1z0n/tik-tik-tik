@@ -28,10 +28,11 @@ enum DotFont {
 /// Template images for the menu bar, so macOS tints them for light and dark menu bars.
 enum DotImages {
     static func time(_ text: String, alpha: CGFloat = 1) -> NSImage {
-        let px: CGFloat = 2, gap: CGFloat = 0.6, step = px + gap
+        // A whole-point step keeps dots crisp on non-Retina displays.
+        let px: CGFloat = 1.6, step: CGFloat = 2, charGap: CGFloat = 2
         let glyphs = text.map(DotFont.glyph)
-        let width = glyphs.reduce(0) { $0 + CGFloat($1[0].count) * step + px } - px - gap
-        let height = CGFloat(DotFont.rows) * step - gap
+        let width = glyphs.reduce(0) { $0 + CGFloat($1[0].count) * step + charGap } - charGap - (step - px)
+        let height = CGFloat(DotFont.rows) * step - (step - px)
         let image = NSImage(size: NSSize(width: ceil(width), height: ceil(height)), flipped: true) { _ in
             NSColor.black.withAlphaComponent(alpha).setFill()
             var x: CGFloat = 0
@@ -42,7 +43,7 @@ enum DotImages {
                                                     width: px, height: px)).fill()
                     }
                 }
-                x += CGFloat(g[0].count) * step + px
+                x += CGFloat(g[0].count) * step + charGap
             }
             return true
         }

@@ -24,6 +24,27 @@ final class TimerModel: ObservableObject {
         return String(format: "%02d:%02d", s / 60, s % 60)
     }
 
+    /// True for a few blinks after someone tries to change the preset mid-timer.
+    @Published private(set) var resetFlash = false
+    private var flashTask: Task<Void, Never>?
+
+    /// A running or paused timer has to be reset before another preset can be picked.
+    var isLocked: Bool { state == .running || state == .paused }
+
+    /// Picks a preset without starting it. While locked, it blinks "reset" instead.
+    func select(minutes m: Int) {
+        if isLocked {
+            flashReset()
+            return
+        }
+        let old = state
+        stopTicking()
+        minutes = m
+        remaining = total
+        state = .idle
+        onChange?(old)
+    }
+
     func start(minutes m: Int, secondsLeft: TimeInterval? = nil) {
         let old = state
         minutes = m
@@ -45,6 +66,18 @@ final class TimerModel: ObservableObject {
         state = .idle
         remaining = total
         onChange?(old)
+    }
+
+    private func flashReset() {
+        flashTask?.cancel()
+        flashTask = Task { @MainActor [weak self] in
+            for i in 0..<6 {
+                self?.resetFlash = i % 2 == 0
+                try? await Task.sleep(for: .milliseconds(160))
+                if Task.isCancelled { return }
+            }
+            self?.resetFlash = false
+        }
     }
 
     private func run(from old: State) {

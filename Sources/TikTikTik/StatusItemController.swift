@@ -26,6 +26,16 @@ final class StatusItemController: NSObject {
         update()
     }
 
+    /// The menu-bar button's frame in screen coordinates, once the menu bar has laid it out.
+    var buttonFrame: NSRect? {
+        guard let button = item.button, let window = button.window else { return nil }
+        let frame = window.convertToScreen(button.convert(button.bounds, to: nil))
+        let placed = NSScreen.screens.contains { $0.frame.contains(NSPoint(x: frame.midX, y: frame.midY)) }
+        return frame.width > 0 && placed ? frame : nil
+    }
+
+    var screen: NSScreen? { item.button?.window?.screen }
+
     func update() {
         if model.state == .done { startBlinking() } else { stopBlinking() }
         let time = model.timeString
