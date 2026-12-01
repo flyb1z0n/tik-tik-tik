@@ -1,0 +1,70 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>tik-tik-tik · design candidates</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #0d0f12; color: #c8d0d8; font: 13px/1.55 "JetBrains Mono", ui-monospace, monospace; padding: 28px 32px 60px; }
+h1 { font-size: 20px; color: #fff; }
+h1 span { color: #39ff6a; }
+h3 { color: #6b7682; font-size: 12px; letter-spacing: 2px; margin: 8px 0 14px; font-weight: 400; }
+.grid + h3 { margin-top: 40px; }
+.sub { color: #7d8792; margin: 4px 0 18px; max-width: 900px; }
+.bar { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; position: sticky; top: 0; z-index: 5; padding: 10px 0; background: #0d0f12; border-bottom: 1px solid #1e232a; margin-bottom: 22px; }
+.bar button { background: #171b21; color: #c8d0d8; border: 1px solid #2a313a; border-radius: 5px; padding: 4px 10px; font: inherit; cursor: pointer; }
+.bar button.on { background: #39ff6a; color: #031003; border-color: #39ff6a; }
+.bar a { color: #8be9fd; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(460px, 1fr)); gap: 26px; }
+.card { background: #13161b; border: 1px solid #1f242b; border-radius: 10px; overflow: hidden; }
+.card iframe { display: block; width: 100%; height: 520px; border: 0; }
+.meta { padding: 12px 16px 16px; border-top: 1px solid #1f242b; }
+.meta h2 { font-size: 14px; color: #fff; display: flex; justify-content: space-between; }
+.meta h2 a { color: #8be9fd; font-weight: 400; font-size: 12px; text-decoration: none; }
+.meta p { color: #8a95a1; margin-top: 4px; }
+.meta .mb { margin-top: 6px; color: #6b7682; font-size: 12px; }
+.meta .mb b { color: #c8d0d8; font-weight: 400; }
+</style></head><body>
+<h1>tik-tik-tik <span>// design candidates</span></h1>
+<p class="sub">Round 2 is minimal. Every mockup works: click a preset (or press 1–7) to start, space to pause, r to reset.
+The red or yellow light hides the window to the menu bar (on minimal designs the lights appear on hover); click the menu-bar item in each frame to bring it back.
+When time runs out, the "Soft Landing" bells loop until you click anything or press any key.</p>
+<div class="bar">
+  <span>demo speed:</span>
+  <span id="speeds"></span>
+  <span style="color:#6b7682">(60× = one minute per second; use 600× to see the time-up state fast)</span>
+  <a href="../sounds/index.html">→ sound candidates</a>
+</div>
+<h3>ROUND 2 · MINIMAL</h3><div class="grid" id="grid2"></div>
+<h3>ROUND 1 · MAXIMAL NERD (for reference)</h3><div class="grid" id="grid"></div>
+<script>
+const designs = [
+  ['01-phosphor', '01 · PHOSPHOR', 'Green CRT terminal. VT323 font, scanlines, ASCII progress bar, shell-style status line.', '<b>&gt;_</b> idle, <b>&gt; 14:32</b> running (green glow)'],
+  ['02-nixie', '02 · NIXIE', 'Warm nixie tubes on a walnut case. Real-looking glowing digits, lamp row for progress, bakelite preset buttons.', 'tube icon idle, <b>14:32</b> in amber'],
+  ['03-syntax', '03 · SYNTAX', 'The timer is a Rust file in a Dracula-themed editor. Presets are the numbers in an array; the status bar color shows state; time up is a panic.', '<b>{ }</b> idle, <b>▶ 14:32</b> running'],
+  ['04-8bit', '04 · 8-BIT', 'Game Boy DMG palette and pixel font. TIME bar drains like a health bar. D-pad picks a preset, A starts, B resets.', 'pixel heart idle, <b>♥ 14:32</b> running'],
+  ['05-pcb', '05 · PCB', 'Circuit board. BCD binary-clock LEDs, red 7-segment readout, hex register, DIP switches for presets, tactile switches.', 'chip icon idle, <b>● 14:32</b> running (red LED)'],
+  ['06-scope', '06 · SCOPE', 'Instrument panel with a round phosphor CRT. Radar sweep and arc show progress, T-minus readout, rotary knob for presets.', 'radar icon idle, <b>◔ 14:32</b> running (pie shrinks)'],
+];
+const minimal = [
+  ['07-mono', '07 · MONO', 'Just the numbers. Thin monospace digits, a 1px progress line, presets as plain text. The colon ticks once a second.', 'line icon idle, <b>14:32</b> running'],
+  ['08-dots', '08 · DOTS', 'The time drawn on a 5×7 dot-matrix grid, with a row of dots that empties as time passes. The menu-bar time uses the same dot font.', '3×3 dot icon idle, dot-matrix <b>14:32</b> running'],
+  ['09-dial', '09 · DIAL', 'A 60-minute dial like a Time Timer: the orange arc is the time left out of an hour. Preset numbers sit at their minute marks; click the center to start or pause.', 'ring icon idle, shrinking arc + <b>14:32</b> running'],
+  ['10-panel', '10 · PANEL', 'Light, industrial, hardware-like (Teenage Engineering vibes). Hairline grid, one orange accent, a key row for presets.', 'square icon idle, orange dot + <b>14:32</b> running'],
+  ['11-strip', '11 · STRIP', 'The smallest window possible: one 48px-tall line. Time, progress, presets. Click the time to start or pause; hover for the hide button.', 'pill icon idle, <b>14:32</b> running'],
+  ['12-paper', '12 · PAPER', 'Engineering graph paper. A ruler measures the timer with a red marker moving along it; Δt annotation; boxed presets.', 'ruler icon idle, <b>14:32</b> running'],
+];
+const card = ([f, t, d, m]) => `<div class="card"><iframe src="${f}.html"></iframe>
+  <div class="meta"><h2>${t}<a href="${f}.html" target="_blank">open ↗</a></h2><p>${d}</p><div class="mb">menu bar: ${m}</div></div></div>`;
+document.getElementById('grid2').innerHTML = minimal.map(card).join('');
+const grid = document.getElementById('grid');
+grid.innerHTML = designs.map(([f, t, d, m]) => `<div class="card"><iframe src="${f}.html"></iframe>
+  <div class="meta"><h2>${t}<a href="${f}.html" target="_blank">open ↗</a></h2><p>${d}</p><div class="mb">menu bar: ${m}</div></div></div>`).join('');
+const speeds = [1, 10, 60, 600];
+const sp = document.getElementById('speeds');
+sp.innerHTML = speeds.map(x => `<button data-s="${x}" class="${x === 1 ? 'on' : ''}">${x}×</button>`).join(' ');
+sp.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  sp.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('iframe').forEach(f => f.contentWindow.postMessage({ speed: +b.dataset.s }, '*'));
+});
+</script>
+</body></html>

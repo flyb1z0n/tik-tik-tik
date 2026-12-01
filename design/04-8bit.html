@@ -1,0 +1,117 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>tik · 04 8-bit</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+body { --desk: linear-gradient(160deg, #4b3f78, #1d1733); --c0: #0f380f; --c1: #306230; --c2: #8bac0f; --c3: #9bbc0f; }
+.win {
+  width: 290px; border-radius: 10px 10px 40px 10px; overflow: hidden; background: #cbc7bf; padding-bottom: 14px;
+  box-shadow: 0 24px 60px rgba(0,0,0,.6), inset 0 -3px 0 rgba(0,0,0,.12), inset 0 1px 0 #fff;
+  font-family: "Press Start 2P", monospace;
+}
+.tb { height: 28px; display: flex; align-items: center; padding: 0 10px; position: relative; }
+.tb .t { position: absolute; inset: 0; text-align: center; font-size: 6px; line-height: 28px; color: #8f8a83; letter-spacing: 1px; pointer-events: none; }
+.bezel { margin: 2px 16px 0; background: #5d5b6a; border-radius: 8px 8px 30px 8px; padding: 9px 18px 12px; }
+.bz { display: flex; align-items: center; gap: 6px; font-size: 5px; color: #bebbcc; margin-bottom: 7px; white-space: nowrap; }
+.bz::before, .bz::after { content: ""; flex: 1; height: 5px; border-top: 2px solid #8c2c5c; border-bottom: 2px solid #2c3a8c; }
+.pwr { position: absolute; margin: 52px 0 0 -14px; width: 6px; height: 6px; border-radius: 50%; background: #3a1010; }
+body[data-state=running] .pwr { background: #ff3030; box-shadow: 0 0 6px #ff3030; }
+.screen { position: relative; padding: 9px 8px 12px; background: var(--c3); color: var(--c0); box-shadow: inset 0 0 0 2px rgba(15,56,15,.15); }
+.screen.inv { background: var(--c0); color: var(--c3); }
+.hdr { display: flex; justify-content: space-between; align-items: flex-start; font-size: 7px; }
+.big { text-align: center; font-size: 28px; margin: 14px 0 14px; letter-spacing: -1px; }
+body[data-state=paused] .big { color: var(--c1); }
+.hp { display: flex; align-items: center; gap: 5px; font-size: 7px; margin: 0 2px; }
+.hp .segs { flex: 1; display: flex; gap: 2px; padding: 2px; border: 2px solid currentColor; }
+.hp .segs i { flex: 1; height: 6px; background: currentColor; display: block; }
+.hp .segs i.off { background: transparent; }
+.pre { display: flex; justify-content: space-between; margin: 12px 0 9px; font-size: 7px; }
+.pre span { padding: 3px 2px 2px; cursor: pointer; }
+.pre span:hover { background: var(--c2); }
+.pre span.on { background: var(--c0); color: var(--c3); }
+.screen.inv .pre span.on { background: var(--c3); color: var(--c0); }
+.msg { text-align: center; font-size: 7px; }
+.blink { animation: blink 1s steps(1) infinite; }
+.sprite { width: 2px; height: 2px; margin: 0 20px 22px 0; }
+body[data-state=running] .sprite { animation: flip 2s steps(1) infinite; }
+@keyframes flip { 50% { transform: rotate(180deg); } }
+.logo { margin: 8px 18px 0; font: italic 700 13px "Arial Black", Arial, sans-serif; color: #2f3a8f; letter-spacing: -.5px; }
+.logo small { font: 700 7px "Press Start 2P"; font-style: normal; margin-left: 4px; color: #2f3a8f; }
+.ctrl { position: relative; height: 82px; margin: 6px 18px 0; }
+.dpad { position: absolute; left: 4px; top: 4px; width: 60px; height: 60px; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); }
+.dpad i { background: #2a2a2e; display: block; }
+.dpad i[data-action] { cursor: pointer; }
+.dpad i[data-action]:active { background: #111; }
+.dpad i:nth-child(1), .dpad i:nth-child(3), .dpad i:nth-child(7), .dpad i:nth-child(9) { background: none; }
+.dpad i:nth-child(2) { border-radius: 3px 3px 0 0; } .dpad i:nth-child(8) { border-radius: 0 0 3px 3px; }
+.dpad i:nth-child(4) { border-radius: 3px 0 0 3px; } .dpad i:nth-child(6) { border-radius: 0 3px 3px 0; }
+.ab { position: absolute; right: 0; top: 6px; width: 92px; height: 56px; transform: rotate(-25deg); }
+.ab button { all: unset; cursor: pointer; position: absolute; width: 32px; height: 32px; border-radius: 50%; background: #a3195b; box-shadow: 0 3px 0 #6e0f3c, 0 4px 6px rgba(0,0,0,.3); }
+.ab button:active { transform: translateY(2px); box-shadow: 0 1px 0 #6e0f3c; }
+.ab button span { position: absolute; top: 38px; left: 0; right: 0; text-align: center; font-size: 6px; color: #2f3a8f; }
+.ab .b { left: 0; top: 14px; } .ab .a { right: 0; top: 0; }
+.ss { position: absolute; left: 82px; bottom: 0; display: flex; gap: 10px; }
+.ss button { all: unset; cursor: pointer; width: 30px; height: 7px; border-radius: 4px; background: #8b8892; transform: rotate(-25deg); position: relative; }
+.ss button span { position: absolute; top: 10px; left: -4px; font-size: 5px; color: #2f3a8f; }
+.tr { font: 9px "Press Start 2P", monospace; color: #9bbc0f; display: flex; align-items: center; gap: 5px; }
+.tr svg { display: block; }
+</style></head><body>
+<div class="desk">
+  <div class="win" id="win">
+    <div class="tb">
+      <div class="lights"><i class="r" data-action="minimize"></i><i class="y" data-action="minimize"></i><i class="g"></i></div>
+      <div class="t">TIK BOY</div>
+    </div>
+    <div class="bezel">
+      <div class="bz">DOT MATRIX WITH TIK SOUND</div>
+      <div class="pwr"></div>
+      <div class="screen" id="scr">
+        <div class="hdr"><span>TIK-TIK-TIK<br><br><span id="lv"></span></span><div class="sprite" id="sprite"></div></div>
+        <div class="big" id="big"></div>
+        <div class="hp">TIME<div class="segs" id="segs"></div></div>
+        <div class="pre" id="pre"></div>
+        <div class="msg" id="msg"></div>
+      </div>
+    </div>
+    <div class="logo">Nerdtendo<small>TIK BOY</small></div>
+    <div class="ctrl">
+      <div class="dpad"><i></i><i data-action="next:-1"></i><i></i><i data-action="next:-1"></i><i></i><i data-action="next:1"></i><i></i><i data-action="next:1"></i><i></i></div>
+      <div class="ab"><button class="b" data-action="reset"><span>B</span></button><button class="a" data-action="toggle"><span>A</span></button></div>
+      <div class="ss"><button data-action="next:1"><span>SELECT</span></button><button data-action="toggle"><span>START</span></button></div>
+    </div>
+  </div>
+</div>
+<script src="shared.js"></script>
+<script>
+const art = [
+  '#########', '.#.....#.', '.#ooooo#.', '..#ooo#..', '...#o#...', '....#....',
+  '...#.#...', '..#...#..', '.#..o..#.', '.#.ooo.#.', '#########',
+];
+const px = 2, shadows = [];
+art.forEach((row, y) => [...row].forEach((c, x) => {
+  if (c !== '.') shadows.push(`${x * px}px ${y * px}px var(${c === '#' ? '--c0' : '--c1'})`);
+}));
+$('sprite').style.boxShadow = shadows.join(',');
+$('segs').innerHTML = '<i></i>'.repeat(10);
+$('pre').innerHTML = Tik.s.presets.map(m => `<span data-preset="${m}">${String(m).padStart(2, '0')}</span>`).join('');
+const segs = [...$('segs').children], pres = [...$('pre').children];
+Tik.mount({
+  render(s) {
+    $('big').textContent = s.time;
+    $('lv').textContent = 'LV ' + String(s.minutes).padStart(2, '0');
+    const lit = Math.ceil(s.left * segs.length);
+    segs.forEach((g, i) => g.classList.toggle('off', i >= lit));
+    pres.forEach(p => p.classList.toggle('on', +p.dataset.preset === s.minutes));
+    const m = { idle: ['PRESS A TO START', true], running: ['GO GO GO!', false], paused: ['- PAUSED -', true], done: ['TIME UP! PRESS A', true] }[s.state];
+    $('msg').textContent = m[0];
+    $('msg').classList.toggle('blink', m[1]);
+    $('scr').classList.toggle('inv', s.done && Date.now() % 600 < 300);
+  },
+  tray(s) {
+    const heart = `<svg width="14" height="12" viewBox="0 0 7 6" shape-rendering="crispEdges" fill="#9bbc0f"><rect x="1" width="2" height="1"/><rect x="4" width="2" height="1"/><rect y="1" width="7" height="2"/><rect x="1" y="3" width="5" height="1"/><rect x="2" y="4" width="3" height="1"/><rect x="3" y="5" width="1" height="1"/></svg>`;
+    if (!s.active) return `<span class="tr">${heart}</span>`;
+    return `<span class="tr">${s.paused ? '‖' : heart}${s.time}</span>`;
+  },
+});
+</script>
+</body></html>

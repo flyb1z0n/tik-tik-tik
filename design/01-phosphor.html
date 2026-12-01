@@ -1,0 +1,76 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>tik · 01 phosphor</title>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+body { --desk: radial-gradient(ellipse at 30% 20%, #133020, #040706 70%); }
+.win {
+  width: 300px; border-radius: 10px; overflow: hidden; background: #030803;
+  box-shadow: 0 24px 60px rgba(0,0,0,.75), 0 0 0 1px #1d3b22, 0 0 50px rgba(57,255,106,.07);
+  font-family: VT323, ui-monospace, monospace; color: #39ff6a;
+}
+.tb { height: 28px; display: flex; align-items: center; padding: 0 10px; position: relative; background: #071107; border-bottom: 1px solid #12301a; }
+.tb .t { position: absolute; inset: 0; text-align: center; line-height: 28px; font-size: 17px; color: #2b8a45; pointer-events: none; }
+.scr { position: relative; padding: 10px 16px 14px; font-size: 19px; line-height: 1.15; text-shadow: 0 0 5px rgba(57,255,106,.55); }
+.scr::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(to bottom, rgba(0,0,0,.3) 0 1px, transparent 1px 3px); animation: flick 7s infinite; }
+.scr::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55)); }
+@keyframes flick { 0%,100% { opacity: .9; } 50% { opacity: 1; } 96% { opacity: .7; } }
+.dim { color: #1f9a45; text-shadow: none; }
+.pre { display: flex; justify-content: space-between; margin: 3px 0 4px; }
+.pre button { all: unset; cursor: pointer; padding: 0 1px; }
+.pre button:hover { background: #0f3a1b; }
+.pre button.on { background: #39ff6a; color: #031003; text-shadow: none; }
+.big { font-size: 108px; line-height: .82; text-align: center; margin: 10px 0 6px; letter-spacing: 2px; }
+.bar { white-space: pre; text-align: center; }
+.cur { animation: blink 1s steps(1) infinite; }
+body[data-state=done] .big { animation: blink .5s steps(1) infinite; }
+body[data-state=paused] .big { opacity: .5; }
+.keys { display: flex; justify-content: space-between; margin-top: 8px; }
+.keys span { cursor: pointer; }
+.keys span:hover { color: #b6ffca; }
+.tr { font: 600 12px ui-monospace, Menlo, monospace; color: #7dff9c; text-shadow: 0 0 6px rgba(57,255,106,.6); }
+</style></head><body>
+<div class="desk">
+  <div class="win" id="win">
+    <div class="tb">
+      <div class="lights"><i class="r" data-action="minimize"></i><i class="y" data-action="minimize"></i><i class="g"></i></div>
+      <div class="t">tik@localhost: ~</div>
+    </div>
+    <div class="scr">
+      <div class="dim">tik-tik-tik v0.1.0 (ttys001)</div>
+      <div>$ tik --preset</div>
+      <div class="pre" id="pre"></div>
+      <div class="big" id="big"></div>
+      <div class="bar" id="bar"></div>
+      <div id="st"></div>
+      <div class="keys dim"><span data-action="toggle" id="k1"></span><span data-action="reset">[R] reset</span><span data-action="minimize">[M] hide</span></div>
+    </div>
+  </div>
+</div>
+<script src="shared.js"></script>
+<script>
+$('pre').innerHTML = Tik.s.presets.map(m => `<button data-preset="${m}">[${String(m).padStart(2, '0')}]</button>`).join('');
+const btns = [...$('pre').children];
+Tik.mount({
+  render(s) {
+    $('big').textContent = s.time;
+    const n = 18, f = Math.ceil(s.left * n);
+    $('bar').textContent = '[' + '█'.repeat(f) + '░'.repeat(n - f) + '] ' + String(Math.ceil(s.left * 100)).padStart(3) + '%';
+    const msg = {
+      idle: `> ready. pick a preset`,
+      running: `> tik start ${s.minutes}m &`,
+      paused: `> ^Z  [1]+ stopped`,
+      done: `> *** TIME'S UP *** exit 0`,
+    }[s.state];
+    $('st').innerHTML = msg + '<span class="cur">█</span>';
+    $('k1').textContent = s.running ? '[SPC] pause' : '[SPC] start';
+    btns.forEach(b => b.classList.toggle('on', +b.dataset.preset === s.minutes));
+  },
+  tray(s) {
+    if (!s.active) return `<span class="tr">&gt;_</span>`;
+    const g = s.done ? '!!' : s.paused ? '‖' : '&gt;';
+    return `<span class="tr">${g} ${s.time}</span>`;
+  },
+});
+</script>
+</body></html>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>tik · 11 strip</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+body { --desk: linear-gradient(140deg, #3b4a5c, #1b2028 60%, #2d2236); }
+.win {
+  width: 372px; height: 48px; position: relative; display: flex; align-items: center; gap: 14px; padding: 0 14px 0 16px;
+  border-radius: 13px; color: #eee; font-family: "JetBrains Mono", ui-monospace, monospace;
+  background: rgba(22, 22, 24, .78); backdrop-filter: blur(24px) saturate(1.6); -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow: 0 20px 50px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.09);
+}
+.t { font-size: 21px; font-weight: 300; letter-spacing: -.03em; font-variant-numeric: tabular-nums; cursor: pointer; min-width: 64px; }
+body[data-state=paused] .t { color: #666; }
+body[data-state=done] .t { animation: breathe 1.2s ease-in-out infinite; }
+.track { flex: 1; height: 2px; background: rgba(255,255,255,.1); border-radius: 1px; position: relative; }
+.track i { position: absolute; inset: 0 auto 0 0; background: #fff; border-radius: 1px; display: block; }
+.pre { display: flex; gap: 9px; font-size: 10.5px; color: #5c5c60; }
+.pre span { cursor: pointer; }
+.pre span:hover { color: #bbb; }
+.pre span.on { color: #fff; }
+.x { position: absolute; top: -8px; right: -8px; width: 18px; height: 18px; border-radius: 50%; background: #3a3a3e; color: #ccc; font-size: 11px; line-height: 18px; text-align: center; cursor: pointer; opacity: 0; transition: opacity .2s; box-shadow: 0 0 0 1px rgba(255,255,255,.1); }
+.win:hover .x { opacity: 1; }
+.note { position: fixed; left: 0; right: 0; top: calc(50% + 40px); text-align: center; font: 10px ui-monospace, monospace; color: rgba(255,255,255,.4); }
+</style></head><body>
+<div class="desk">
+  <div class="win" id="win">
+    <span class="t" id="t" data-action="toggle" title="click: start / pause"></span>
+    <div class="track"><i id="fill"></i></div>
+    <div class="pre" id="pre"></div>
+    <span class="x" data-action="minimize" title="hide to menu bar">–</span>
+  </div>
+</div>
+<div class="note">click the time to start/pause · hover for the hide button · r resets</div>
+<script src="shared.js"></script>
+<script>
+$('pre').innerHTML = Tik.s.presets.map(m => `<span data-preset="${m}">${m}</span>`).join('');
+const pres = [...$('pre').children];
+Tik.mount({
+  render(s) {
+    $('t').textContent = s.time;
+    $('fill').style.width = (s.left * 100) + '%';
+    pres.forEach(p => p.classList.toggle('on', +p.dataset.preset === s.minutes));
+  },
+  tray(s) {
+    if (!s.active) return `<span class="mono-tray"><svg width="18" height="10" viewBox="0 0 18 10" fill="none" stroke="#fff" stroke-width="1.3"><rect x="1" y="1" width="16" height="8" rx="4"/><path d="M5 5h5" stroke-linecap="round"/></svg></span>`;
+    return `<span class="mono-tray">${s.time}</span>`;
+  },
+});
+</script>
+</body></html>

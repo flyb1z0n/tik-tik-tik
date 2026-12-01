@@ -1,0 +1,78 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>tik · 09 dial</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+body { --desk: radial-gradient(ellipse at 50% 35%, #2a2a2a, #0b0b0b 75%); --acc: #ff5a36; }
+.win {
+  width: 252px; position: relative; padding: 18px 16px 14px; border-radius: 16px;
+  background: #101010; color: #eaeaea; font-family: "JetBrains Mono", ui-monospace, monospace;
+  box-shadow: 0 30px 70px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.07);
+}
+.lights { position: absolute; top: 13px; left: 13px; }
+svg.dial { display: block; margin: 0 auto; overflow: visible; }
+.lbl { font: 9px "JetBrains Mono", monospace; fill: #4d4d4d; cursor: pointer; }
+.lbl:hover { fill: #aaa; }
+.lbl.on { fill: #fff; }
+.center { cursor: pointer; }
+.t1 { font: 300 38px "JetBrains Mono", monospace; fill: #eee; letter-spacing: -1.5px; }
+.t2 { font: 9px "JetBrains Mono", monospace; fill: #555; letter-spacing: 1.5px; }
+body[data-state=paused] .t1 { fill: #666; }
+body[data-state=done] .t1, body[data-state=done] #arc { animation: breathe 1.2s ease-in-out infinite; }
+.foot { display: flex; justify-content: space-between; margin-top: 6px; font-size: 9.5px; color: #3c3c3c; padding: 0 6px; }
+.foot span { cursor: pointer; }
+.foot span:hover { color: #999; }
+</style></head><body>
+<div class="desk">
+  <div class="win" id="win">
+    <div class="lights hov"><i class="r" data-action="minimize"></i><i class="y" data-action="minimize"></i><i class="g"></i></div>
+    <svg class="dial" id="dial" width="210" height="210" viewBox="-105 -105 210 210"></svg>
+    <div class="foot"><span data-action="toggle" id="go"></span><span data-action="reset">reset</span><span data-action="minimize">hide</span></div>
+  </div>
+</div>
+<script src="shared.js"></script>
+<script>
+// A 60-minute dial, like a Time Timer: the arc is the time left, out of a full hour.
+const R = 72, pt = (deg, r) => [Math.sin(deg * Math.PI / 180) * r, -Math.cos(deg * Math.PI / 180) * r];
+function arcPath(deg, r) {
+  if (deg >= 359.99) return `M0 ${-r}A${r} ${r} 0 1 1 0 ${r}A${r} ${r} 0 1 1 0 ${-r}`;
+  const [x, y] = pt(deg, r);
+  return `M0 ${-r}A${r} ${r} 0 ${deg > 180 ? 1 : 0} 1 ${x} ${y}`;
+}
+let g = '<g stroke-linecap="round">';
+for (let m = 0; m < 60; m++) {
+  const major = m % 5 === 0, [x1, y1] = pt(m * 6, R + 8), [x2, y2] = pt(m * 6, R + 8 + (major ? 5 : 2.5));
+  g += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${major ? '#4a4a4a' : '#2a2a2a'}" stroke-width="1"/>`;
+}
+g += `</g><circle r="${R}" fill="none" stroke="#1f1f1f" stroke-width="3"/>
+  <path id="arc" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linecap="round"/>
+  <circle id="knob" r="4" fill="var(--acc)"/>`;
+Tik.s.presets.forEach(m => {
+  const [x, y] = pt((m % 60) * 6, R + 23);
+  g += `<text class="lbl" data-preset="${m}" x="${x}" y="${y + 3}" text-anchor="middle">${m}</text>`;
+});
+g += `<g class="center" data-action="toggle"><circle r="${R - 10}" fill="transparent"/>
+  <text class="t1" id="t1" y="10" text-anchor="middle"></text><text class="t2" id="t2" y="32" text-anchor="middle"></text></g>`;
+$('dial').innerHTML = g;
+const lbls = [...document.querySelectorAll('.lbl')];
+Tik.mount({
+  render(s) {
+    const deg = s.remaining / 3600 * 360;
+    $('arc').setAttribute('d', deg > .3 ? arcPath(deg, R) : '');
+    const [kx, ky] = pt(deg, R);
+    $('knob').setAttribute('cx', kx); $('knob').setAttribute('cy', ky);
+    $('knob').style.display = deg > .3 ? '' : 'none';
+    $('t1').textContent = s.time;
+    $('t2').textContent = { idle: 'CLICK TO START', running: 'RUNNING', paused: 'PAUSED', done: 'DONE · CLICK' }[s.state];
+    lbls.forEach(l => l.classList.toggle('on', +l.dataset.preset === s.minutes));
+    $('go').textContent = s.done ? 'dismiss' : s.running ? 'pause' : 'start';
+  },
+  tray(s) {
+    const ring = d => `<svg width="15" height="15" viewBox="-8 -8 16 16" fill="none" stroke-width="1.6" stroke-linecap="round">
+      <circle r="6" stroke="#fff" opacity=".35"/>${d > .3 ? `<path d="${arcPath(d, 6)}" stroke="#ff5a36"/>` : ''}</svg>`;
+    if (!s.active) return `<span class="mono-tray">${ring(0).replace('opacity=".35"', '')}</span>`;
+    return `<span class="mono-tray">${ring(s.remaining / 3600 * 360)}${s.time}</span>`;
+  },
+});
+</script>
+</body></html>

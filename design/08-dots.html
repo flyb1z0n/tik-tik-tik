@@ -1,0 +1,95 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>tik · 08 dots</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+body { --desk: radial-gradient(ellipse at 50% 35%, #262626, #080808 75%); }
+.win {
+  width: 252px; position: relative; padding: 34px 22px 16px; border-radius: 14px;
+  background: #0a0a0a; color: #eee; font-family: "JetBrains Mono", ui-monospace, monospace;
+  box-shadow: 0 30px 70px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.07);
+}
+.lights { position: absolute; top: 13px; left: 13px; }
+.mx { display: flex; justify-content: center; gap: 7px; }
+.ch { display: grid; grid-template-columns: repeat(var(--w), 6px); grid-auto-rows: 6px; gap: 2px; }
+.ch i { border-radius: 50%; background: #1b1b1b; display: block; }
+.ch i.on { background: #f2f2f2; box-shadow: 0 0 4px rgba(255,255,255,.25); }
+body[data-state=paused] .ch i.on { background: #666; box-shadow: none; }
+body[data-state=done] .ch i.on { animation: breathe 1.2s ease-in-out infinite; }
+body[data-state=running] .ch.colon i.on { animation: breathe 1s steps(1) infinite; }
+.bar { display: flex; justify-content: space-between; margin: 20px 0 0; }
+.bar i { width: 4px; height: 4px; border-radius: 50%; background: #1f1f1f; display: block; }
+.bar i.on { background: #bdbdbd; }
+.pre { display: flex; justify-content: space-between; margin-top: 16px; font-size: 10.5px; color: #4a4a4a; }
+.pre span { cursor: pointer; position: relative; padding: 0 1px; }
+.pre span:hover { color: #aaa; }
+.pre span.on { color: #fff; }
+.pre span.on::before { content: ""; position: absolute; left: 50%; top: -7px; width: 3px; height: 3px; margin-left: -1.5px; border-radius: 50%; background: #fff; }
+.foot { margin-top: 12px; font-size: 9.5px; color: #3a3a3a; text-align: center; }
+.foot span { cursor: pointer; }
+.foot span:hover { color: #999; }
+</style></head><body>
+<div class="desk">
+  <div class="win" id="win">
+    <div class="lights hov"><i class="r" data-action="minimize"></i><i class="y" data-action="minimize"></i><i class="g"></i></div>
+    <div class="mx" id="mx" data-action="toggle" style="cursor:pointer"></div>
+    <div class="bar" id="bar"></div>
+    <div class="pre" id="pre"></div>
+    <div class="foot"><span data-action="toggle" id="go"></span> · <span data-action="reset">reset</span> · <span data-action="minimize">hide</span></div>
+  </div>
+</div>
+<script src="shared.js"></script>
+<script>
+const FONT = {
+  0: ['01110', '10001', '10011', '10101', '11001', '10001', '01110'],
+  1: ['00100', '01100', '00100', '00100', '00100', '00100', '01110'],
+  2: ['01110', '10001', '00001', '00010', '00100', '01000', '11111'],
+  3: ['11111', '00010', '00100', '00010', '00001', '10001', '01110'],
+  4: ['00010', '00110', '01010', '10010', '11111', '00010', '00010'],
+  5: ['11111', '10000', '11110', '00001', '00001', '10001', '01110'],
+  6: ['00110', '01000', '10000', '11110', '10001', '10001', '01110'],
+  7: ['11111', '00001', '00010', '00100', '01000', '01000', '01000'],
+  8: ['01110', '10001', '10001', '01110', '10001', '10001', '01110'],
+  9: ['01110', '10001', '10001', '01111', '00001', '00010', '01100'],
+  ':': ['0', '0', '1', '0', '1', '0', '0'],
+};
+$('mx').innerHTML = [0, 1, ':', 2, 3].map(k => {
+  const w = k === ':' ? 1 : 5;
+  return `<div class="ch${k === ':' ? ' colon' : ''}" style="--w:${w}">${'<i></i>'.repeat(w * 7)}</div>`;
+}).join('');
+const chars = [...$('mx').children].map(c => [...c.children]);
+$('bar').innerHTML = '<i></i>'.repeat(30);
+const dots = [...$('bar').children];
+$('pre').innerHTML = Tik.s.presets.map(m => `<span data-preset="${m}">${String(m).padStart(2, '0')}</span>`).join('');
+const pres = [...$('pre').children];
+
+function dotSvg(text, px = 2, gap = .6, color = '#fff') {
+  let x = 0, out = '';
+  for (const ch of text) {
+    const g = FONT[ch], w = g[0].length;
+    g.forEach((row, r) => [...row].forEach((b, c) => {
+      if (b === '1') out += `<circle cx="${x + c * (px + gap) + px / 2}" cy="${r * (px + gap) + px / 2}" r="${px / 2}"/>`;
+    }));
+    x += w * (px + gap) + px;
+  }
+  const h = 7 * (px + gap);
+  return `<svg width="${x}" height="${h}" viewBox="0 0 ${x} ${h}" fill="${color}">${out}</svg>`;
+}
+Tik.mount({
+  render(s) {
+    [...s.time].forEach((ch, i) => {
+      const bits = FONT[ch].join('');
+      chars[i].forEach((d, j) => d.classList.toggle('on', bits[j] === '1'));
+    });
+    const lit = Math.ceil(s.left * dots.length);
+    dots.forEach((d, i) => d.classList.toggle('on', i < lit));
+    pres.forEach(p => p.classList.toggle('on', +p.dataset.preset === s.minutes));
+    $('go').textContent = s.done ? 'dismiss' : s.running ? 'pause' : 'start';
+  },
+  tray(s) {
+    if (!s.active) return `<span class="mono-tray"><svg width="13" height="13" viewBox="0 0 13 13" fill="#fff"><circle cx="2" cy="2" r="1.4"/><circle cx="6.5" cy="2" r="1.4" opacity=".35"/><circle cx="11" cy="2" r="1.4"/><circle cx="2" cy="6.5" r="1.4" opacity=".35"/><circle cx="6.5" cy="6.5" r="1.4"/><circle cx="11" cy="6.5" r="1.4" opacity=".35"/><circle cx="2" cy="11" r="1.4"/><circle cx="6.5" cy="11" r="1.4" opacity=".35"/><circle cx="11" cy="11" r="1.4"/></svg></span>`;
+    return `<span class="mono-tray">${dotSvg(s.time)}</span>`;
+  },
+});
+</script>
+</body></html>

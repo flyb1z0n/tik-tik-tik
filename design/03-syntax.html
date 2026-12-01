@@ -1,0 +1,90 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>tik · 03 syntax</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+body { --desk: linear-gradient(135deg, #2b2140, #121018); }
+.win {
+  width: 372px; border-radius: 10px; overflow: hidden; background: #282a36; color: #f8f8f2;
+  box-shadow: 0 24px 60px rgba(0,0,0,.7), 0 0 0 1px #000;
+  font: 12px/1.65 "JetBrains Mono", ui-monospace, monospace;
+}
+.tb { height: 32px; display: flex; align-items: flex-end; gap: 14px; padding: 0 0 0 12px; background: #191a21; }
+.tb .lights { align-self: center; }
+.tab { padding: 0 12px; height: 26px; line-height: 26px; font-size: 11px; color: #6272a4; border-radius: 6px 6px 0 0; }
+.tab.on { background: #282a36; color: #f8f8f2; }
+.tab.on i { color: #ffb86c; font-style: normal; margin-left: 6px; }
+.code { padding: 8px 0 6px; }
+.row { display: flex; align-items: baseline; min-height: 20px; }
+.row.hl { background: rgba(68,71,90,.55); }
+.row > b { width: 32px; flex: none; text-align: right; padding-right: 12px; color: #4a4f6a; font-weight: 400; }
+.row.hl > b { color: #f8f8f2; }
+.row > code { font: inherit; white-space: pre; }
+.k { color: #ff79c6; } .t { color: #8be9fd; } .f { color: #50fa7b; } .n { color: #bd93f9; } .c { color: #6272a4; } .s { color: #f1fa8c; } .e { color: #ff5555; }
+.num { cursor: pointer; color: #bd93f9; border-radius: 3px; padding: 0 1px; }
+.num:hover { background: rgba(189,147,249,.2); }
+.num.on { color: #ffb86c; background: rgba(255,184,108,.18); box-shadow: inset 0 0 0 1px #ffb86c; }
+.row > code.big { font-size: 60px; line-height: 1.05; font-weight: 700; letter-spacing: -1px; }
+.big .q { color: #8a8f5a; }
+body[data-state=done] .big .s { text-decoration: wavy underline #ff5555 3px; text-underline-offset: 6px; color: #ff5555; }
+body[data-state=paused] .big .s { opacity: .55; }
+.caret { display: inline-block; width: 2px; height: 46px; background: #f8f8f2; vertical-align: -6px; margin-left: 2px; animation: blink 1s steps(1) infinite; }
+.act { cursor: pointer; }
+.act:hover { text-decoration: underline; }
+.gut { cursor: pointer; color: #50fa7b; }
+.sb { display: flex; justify-content: space-between; padding: 0 10px; height: 22px; line-height: 22px; font-size: 10.5px; color: #191a21; font-weight: 700; transition: background .2s; }
+body[data-state=idle] .sb { background: #bd93f9; }
+body[data-state=running] .sb { background: #50fa7b; }
+body[data-state=paused] .sb { background: #f1fa8c; }
+body[data-state=done] .sb { background: #ff5555; color: #fff; }
+.tr { font: 600 12px "JetBrains Mono", ui-monospace, monospace; }
+.tr .p { color: #ff79c6; } .tr .y { color: #f1fa8c; }
+</style></head><body>
+<div class="desk">
+  <div class="win" id="win">
+    <div class="tb">
+      <div class="lights"><i class="r" data-action="minimize"></i><i class="y" data-action="minimize"></i><i class="g"></i></div>
+      <span class="tab on">timer.rs<i>●</i></span><span class="tab">Cargo.toml</span>
+    </div>
+    <div class="code">
+      <div class="row"><b>1</b><code><span class="c">// tik-tik-tik: a timer for people who grep</span></code></div>
+      <div class="row"><b>2</b><code><span class="k">let</span> presets = [<span id="pre"></span>];</code></div>
+      <div class="row"><b>3</b><code><span class="k">let</span> t = <span class="t">Timer</span>::<span class="f">new</span>(<span class="f">min</span>(<span class="n" id="mins"></span>));</code></div>
+      <div class="row"><b>4</b><code></code></div>
+      <div class="row"><b>5</b><code><span class="f">assert_eq!</span>(t.<span class="f">remaining</span>(),</code></div>
+      <div class="row" id="bigrow"><b>6</b><code class="big"><span class="s"><span class="q">"</span><span id="time"></span><span class="q">"</span></span><span class="caret"></span></code></div>
+      <div class="row"><b>7</b><code id="note"></code></div>
+      <div class="row"><b class="gut" data-action="toggle" title="run">▶</b><code class="act" data-action="toggle" id="go"></code></div>
+      <div class="row"><b>9</b><code class="act" data-action="reset">t.<span class="f">reset</span>();</code></div>
+    </div>
+    <div class="sb"><span id="sbl"></span><span id="sbr"></span></div>
+  </div>
+</div>
+<script src="shared.js"></script>
+<script>
+$('pre').innerHTML = Tik.s.presets.map(m => `<span class="num" data-preset="${m}">${m}</span>`).join(', ');
+const nums = [...$('pre').children];
+Tik.mount({
+  render(s) {
+    $('time').textContent = s.time;
+    $('mins').textContent = s.minutes;
+    $('bigrow').classList.toggle('hl', s.running);
+    const n = 16, f = Math.ceil(s.left * n), pct = Math.ceil(s.left * 100);
+    $('note').innerHTML = s.done
+      ? `<span class="e">// thread 'main' panicked: time's up</span>`
+      : `<span class="c">// ${'█'.repeat(f)}${'░'.repeat(n - f)} ${pct}% left</span>`;
+    $('go').innerHTML = s.running
+      ? `t.<span class="f">pause</span>();`
+      : `t.<span class="f">start</span>();${s.paused ? ' <span class="c">// SIGSTOP</span>' : ''}`;
+    nums.forEach(x => x.classList.toggle('on', +x.dataset.preset === s.minutes));
+    $('sbl').textContent = { idle: '⎇ main  ○ idle', running: '⎇ main  ● running', paused: '⎇ main  ‖ paused', done: '✖ 1 error  ⎇ main' }[s.state];
+    $('sbr').textContent = `${pct}%  Ln 6, Col 8  Rust`;
+  },
+  tray(s) {
+    if (!s.active) return `<span class="tr"><span class="p">{</span> <span class="p">}</span></span>`;
+    const g = s.done ? '✖' : s.paused ? '‖' : '▶';
+    return `<span class="tr"><span class="p">${g}</span> <span class="y">${s.time}</span></span>`;
+  },
+});
+</script>
+</body></html>

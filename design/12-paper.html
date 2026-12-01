@@ -1,0 +1,74 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>tik · 12 paper</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+body { --desk: linear-gradient(160deg, #d9d6cc, #a9a59a); --ink: #1b1b1b; --red: #e03c31; }
+.win {
+  width: 276px; position: relative; padding: 14px 18px 14px; border-radius: 12px;
+  background: #f7f6f1; color: var(--ink); font-family: "IBM Plex Mono", ui-monospace, monospace;
+  box-shadow: 0 24px 60px rgba(0,0,0,.28), 0 0 0 1px rgba(0,0,0,.1);
+  background-image: linear-gradient(rgba(0,0,0,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,.035) 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+.hd { display: flex; justify-content: space-between; align-items: center; font-size: 9px; color: #888; height: 14px; }
+.hd .lights { margin-left: -4px; }
+.row { display: flex; align-items: flex-end; justify-content: space-between; margin: 12px 0 4px; }
+.big { font-size: 54px; font-weight: 300; letter-spacing: -.04em; line-height: .9; font-variant-numeric: tabular-nums; }
+body[data-state=paused] .big { color: #aaa; }
+body[data-state=done] .big { color: var(--red); animation: breathe 1.2s ease-in-out infinite; }
+.ann { font-size: 9px; color: #777; text-align: right; line-height: 1.5; font-style: italic; }
+.ann b { color: var(--ink); font-style: normal; font-weight: 500; }
+svg.ruler { display: block; margin: 8px 0 2px; overflow: visible; }
+.pre { display: flex; justify-content: space-between; margin-top: 14px; }
+.pre span { cursor: pointer; font-size: 10.5px; width: 28px; text-align: center; padding: 2px 0; border: 1px solid #c9c7bf; background: #f7f6f1; }
+.pre span:hover { border-color: var(--ink); }
+.pre span.on { background: var(--ink); color: #f7f6f1; border-color: var(--ink); }
+.foot { display: flex; justify-content: space-between; margin-top: 12px; font-size: 9.5px; color: #999; }
+.foot span { cursor: pointer; }
+.foot span:hover { color: var(--ink); }
+.foot kbd { font: inherit; border: 1px solid #ccc; border-radius: 3px; padding: 0 3px; color: #666; }
+</style></head><body>
+<div class="desk">
+  <div class="win" id="win">
+    <div class="hd"><div class="lights hov"><i class="r" data-action="minimize"></i><i class="y" data-action="minimize"></i><i class="g"></i></div><span>fig. 1 — t<sub>rem</sub></span></div>
+    <div class="row"><div class="big" id="big"></div><div class="ann" id="ann"></div></div>
+    <svg class="ruler" id="ruler" width="240" height="34" viewBox="0 0 240 34"></svg>
+    <div class="pre" id="pre"></div>
+    <div class="foot"><span data-action="toggle"><kbd>␣</kbd> <span id="go"></span></span><span data-action="reset"><kbd>r</kbd> reset</span><span data-action="minimize"><kbd>m</kbd> hide</span></div>
+  </div>
+</div>
+<script src="shared.js"></script>
+<script>
+$('pre').innerHTML = Tik.s.presets.map(m => `<span data-preset="${m}">${m}</span>`).join('');
+const pres = [...$('pre').children];
+const W = 240, Y = 14;
+let lastMin = 0;
+function drawRuler(min) {
+  let g = `<line x1="0" y1="${Y}" x2="${W}" y2="${Y}" stroke="#ccc"/><line id="rem" y1="${Y}" y2="${Y}" stroke="#1b1b1b" stroke-width="2"/>`;
+  for (let m = 0; m <= min; m++) {
+    const x = m / min * W, major = m % 5 === 0 || m === min;
+    g += `<line x1="${x}" y1="${Y}" x2="${x}" y2="${Y + (major ? 7 : 3.5)}" stroke="#1b1b1b" stroke-width=".8"/>`;
+  }
+  g += `<text x="0" y="${Y + 18}" font-size="8" fill="#888">0</text><text x="${W}" y="${Y + 18}" font-size="8" fill="#888" text-anchor="end">${min} min</text>`;
+  g += `<path id="mk" d="M-4 0h8l-4 7z" fill="#e03c31"/>`;
+  $('ruler').innerHTML = g;
+}
+Tik.mount({
+  render(s) {
+    if (s.minutes !== lastMin) { drawRuler(s.minutes); lastMin = s.minutes; }
+    $('big').textContent = s.time;
+    const x = s.progress * W;
+    $('mk').setAttribute('transform', `translate(${x} ${Y - 9})`);
+    $('rem').setAttribute('x1', x); $('rem').setAttribute('x2', W);
+    $('ann').innerHTML = `Δt = <b>${s.minutes}m</b><br>${{ idle: 'ready', running: 'running', paused: 'held', done: 't = 0 ∎' }[s.state]}`;
+    pres.forEach(p => p.classList.toggle('on', +p.dataset.preset === s.minutes));
+    $('go').textContent = s.done ? 'dismiss' : s.running ? 'pause' : 'start';
+  },
+  tray(s) {
+    if (!s.active) return `<span class="mono-tray"><svg width="18" height="10" viewBox="0 0 18 10" fill="none" stroke="#fff" stroke-width="1.2"><path d="M1 3h16M1 3v4M5 3v2.5M9 3v4M13 3v2.5M17 3v4"/></svg></span>`;
+    return `<span class="mono-tray" style="font-family:'IBM Plex Mono',monospace">${s.time}</span>`;
+  },
+});
+</script>
+</body></html>

@@ -1,0 +1,384 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>tik-tik-tik · sound candidates</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #0d0f12; color: #c8d0d8; font: 13px/1.55 "JetBrains Mono", ui-monospace, monospace; padding: 28px 32px 60px; max-width: 1100px; margin: 0 auto; }
+h1 { font-size: 20px; color: #fff; }
+h1 span { color: #39ff6a; }
+.sub { color: #7d8792; margin: 4px 0 16px; }
+.sub a { color: #8be9fd; }
+.top { position: sticky; top: 0; z-index: 5; background: #0d0f12; padding: 10px 0 14px; border-bottom: 1px solid #1e232a; margin-bottom: 18px; display: flex; gap: 18px; align-items: center; }
+canvas { width: 420px; height: 70px; background: #030803; border: 1px solid #1d3b22; border-radius: 6px; }
+.ctl { display: flex; flex-direction: column; gap: 8px; }
+.ctl label { color: #7d8792; display: flex; gap: 8px; align-items: center; }
+input[type=range] { accent-color: #39ff6a; width: 160px; }
+#now { color: #39ff6a; min-height: 20px; }
+h3 { color: #6b7682; font-size: 12px; letter-spacing: 2px; margin: 22px 0 10px; font-weight: 400; }
+.list { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+.card { background: #13161b; border: 1px solid #1f242b; border-radius: 9px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.card.playing { border-color: #39ff6a; box-shadow: 0 0 0 1px #39ff6a33, 0 0 22px #39ff6a1a; }
+.card h2 { font-size: 14px; color: #fff; display: flex; justify-content: space-between; gap: 8px; }
+.card h2 small { color: #6b7682; font-weight: 400; font-size: 11px; white-space: nowrap; }
+.card p { color: #8a95a1; flex: 1; }
+.btns { display: flex; gap: 8px; margin-top: 4px; }
+.btns button { background: #171b21; color: #c8d0d8; border: 1px solid #2a313a; border-radius: 5px; padding: 4px 10px; font: inherit; cursor: pointer; }
+.btns button:hover { border-color: #4a5560; }
+.btns .play { color: #39ff6a; }
+.btns .loop.on { background: #39ff6a; color: #031003; border-color: #39ff6a; }
+</style></head><body>
+<h1>tik-tik-tik <span>// sound candidates</span></h1>
+<p class="sub">Everything here is synthesized live with Web Audio. Nothing is sampled, so there are no licensing issues; the Korobeiniki melody is a 19th-century folk song.
+“wav” renders the exact sound to a file we can bundle into the app. <a href="../design/index.html">← design candidates</a></p>
+<div class="top">
+  <canvas id="scope" width="840" height="140"></canvas>
+  <div class="ctl">
+    <label>volume <input type="range" id="vol" min="0" max="1" step="0.01" value="0.7"></label>
+    <div class="btns"><button id="stop">■ stop</button></div>
+    <div id="now"></div>
+  </div>
+</div>
+<h3>// MUSIC</h3><div class="list" id="music"></div>
+<h3>// NERDY SFX</h3><div class="list" id="sfx"></div>
+
+<script>
+const SR = 44100;
+const mtof = m => 440 * 2 ** ((m - 69) / 12);
+const N = name => {
+  const m = /^([A-G])(#|b)?(-?\d)$/.exec(name);
+  const base = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0);
+  return mtof(12 * (+m[3] + 1) + base);
+};
+
+// ---------- synthesis primitives (work on AudioContext and OfflineAudioContext) ----------
+function env(g, t, { a = .005, d, v, shape = 'gate', r = .03 }) {
+  g.gain.setValueAtTime(.0001, t);
+  g.gain.linearRampToValueAtTime(v, t + a);
+  if (shape === 'pluck') g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  else { g.gain.setValueAtTime(v, Math.max(t + a, t + d - r)); g.gain.linearRampToValueAtTime(.0001, t + d); }
+}
+function tone(c, out, o) {
+  const osc = c.createOscillator(), g = c.createGain();
+  if (o.wave) osc.setPeriodicWave(o.wave); else osc.type = o.type || 'square';
+  osc.frequency.setValueAtTime(o.f, o.t);
+  if (o.slide) osc.frequency.exponentialRampToValueAtTime(o.slide, o.t + (o.slideT || o.d));
+  if (o.detune) osc.detune.value = o.detune;
+  env(g, o.t, { a: o.a ?? .005, d: o.d, v: o.v ?? .15, shape: o.shape, r: o.r ?? .03 });
+  osc.connect(g).connect(out);
+  osc.start(o.t); osc.stop(o.t + o.d + .05);
+  return osc;
+}
+const noiseBufs = new WeakMap();
+function noiseBuf(c) {
+  let b = noiseBufs.get(c);
+  if (!b) {
+    b = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
+    const d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    noiseBufs.set(c, b);
+  }
+  return b;
+}
+function noise(c, out, o) {
+  const src = c.createBufferSource();
+  src.buffer = noiseBuf(c); src.loop = true;
+  let node = src;
+  if (o.ft) {
+    const f = c.createBiquadFilter();
+    f.type = o.ft; f.Q.value = o.q ?? 1;
+    f.frequency.setValueAtTime(o.ff, o.t);
+    if (o.fslide) f.frequency.exponentialRampToValueAtTime(o.fslide, o.t + o.d);
+    node.connect(f); node = f;
+  }
+  const g = c.createGain();
+  env(g, o.t, { a: o.a ?? .002, d: o.d, v: o.v ?? .2, shape: o.shape || 'pluck', r: o.r ?? .02 });
+  node.connect(g).connect(out);
+  src.start(o.t, Math.random()); src.stop(o.t + o.d + .05);
+}
+function pulse(c, duty) {
+  const n = 64, re = new Float32Array(n), im = new Float32Array(n);
+  for (let k = 1; k < n; k++) re[k] = (2 / (k * Math.PI)) * Math.sin(k * Math.PI * duty);
+  return c.createPeriodicWave(re, im);
+}
+function lowpass(c, out, f, q = .7) { const b = c.createBiquadFilter(); b.type = 'lowpass'; b.frequency.value = f; b.Q.value = q; b.connect(out); return b; }
+function echo(c, out, time = .3, fb = .35, mix = .3) {
+  const inp = c.createGain(), d = c.createDelay(2), f = c.createGain(), w = c.createGain(), lp = c.createBiquadFilter();
+  lp.type = 'lowpass'; lp.frequency.value = 3000;
+  d.delayTime.value = time; f.gain.value = fb; w.gain.value = mix;
+  inp.connect(out); inp.connect(d); d.connect(lp); lp.connect(f); f.connect(d); lp.connect(w); w.connect(out);
+  return inp;
+}
+const kick = (c, o, t, v = .9) => tone(c, o, { type: 'sine', f: 150, slide: 40, slideT: .18, t, d: .28, v, shape: 'pluck' });
+const snare = (c, o, t, v = .25) => { noise(c, o, { t, d: .16, v, ft: 'bandpass', ff: 1800, q: .8 }); tone(c, o, { type: 'triangle', f: 190, t, d: .08, v: v * .6, shape: 'pluck' }); };
+const hat = (c, o, t, v = .06) => noise(c, o, { t, d: .04, v, ft: 'highpass', ff: 7000 });
+function bell(c, out, f, t, v = .12, d = 2.4, ratio = 3.5) {
+  const car = c.createOscillator(), mod = c.createOscillator(), mg = c.createGain(), g = c.createGain();
+  car.frequency.value = f; mod.frequency.value = f * ratio;
+  mg.gain.setValueAtTime(f * 2.2, t); mg.gain.exponentialRampToValueAtTime(f * .04, t + d);
+  mod.connect(mg).connect(car.frequency);
+  env(g, t, { a: .003, d, v, shape: 'pluck' });
+  car.connect(g).connect(out);
+  car.start(t); mod.start(t); car.stop(t + d + .05); mod.stop(t + d + .05);
+}
+function parseSeq(str) { return str.split(/\s+/).filter(x => x && x !== '|').map(x => { const [n, l] = x.split(':'); return [n, +l]; }); }
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+// ---------- the sounds ----------
+const KORO = parseSeq(`E5:1 B4:.5 C5:.5 D5:1 C5:.5 B4:.5 | A4:1 A4:.5 C5:.5 E5:1 D5:.5 C5:.5 | B4:1.5 C5:.5 D5:1 E5:1 | C5:1 A4:1 A4:2 |
+  R:.5 D5:1 F5:.5 A5:1 G5:.5 F5:.5 | E5:1.5 C5:.5 E5:1 D5:.5 C5:.5 | B4:1 B4:.5 C5:.5 D5:1 E5:1 | C5:1 A4:1 A4:1 R:1`);
+const MORSE = { T: '-', I: '..', M: '--', E: '.', U: '..-', P: '.--.' };
+const morseDot = .075;
+function morseEvents(text) {
+  const ev = []; let u = 0;
+  text.split(' ').forEach((word, wi) => {
+    if (wi) u += 4;
+    [...word].forEach((ch, ci) => {
+      if (ci) u += 2;
+      [...MORSE[ch]].forEach((sym, si) => { if (si) u += 1; const len = sym === '.' ? 1 : 3; ev.push([u, len]); u += len; });
+    });
+  });
+  return { ev, units: u };
+}
+const MORSE_TXT = morseEvents('TIME UP');
+
+const SOUNDS = [
+  {
+    id: 'chiptune-fanfare', group: 'music', name: 'Level Clear', dur: 3.7,
+    desc: '8-bit victory fanfare. Pulse-wave arpeggios climbing C → A♭ → B♭ → C, triangle bass, a noise snare at the end. The classic “stage cleared” feel, but an original tune.',
+    play(c, o, t) {
+      const s = .075, lead = pulse(c, .25), out = echo(c, o, .15, .2, .2);
+      const bars = [['G3', 'C4', 'E4', 'G4', 'C5', 'E5', 'G5', 'E5'], ['Ab3', 'C4', 'Eb4', 'Ab4', 'C5', 'Eb5', 'Ab5', 'Eb5'], ['Bb3', 'D4', 'F4', 'Bb4', 'D5', 'F5', 'Bb5', 'Bb5', 'Bb5', 'Bb5']];
+      const lens = [[1, 1, 1, 1, 1, 1, 3, 3], [1, 1, 1, 1, 1, 1, 3, 3], [1, 1, 1, 1, 1, 1, 3, 1, 1, 1]];
+      const roots = ['C3', 'Ab2', 'Bb2', 'C3'];
+      let x = t;
+      bars.forEach((b, bi) => {
+        for (let i = 0; i < 6; i++) tone(c, o, { type: 'triangle', f: N(roots[bi]) * (i % 2 ? 2 : 1), t: t + bi * 12 * s + i * 2 * s, d: 2 * s * .9, v: .22 });
+        b.forEach((n, i) => { tone(c, out, { wave: lead, f: N(n), t: x, d: lens[bi][i] * s * .92, v: .1 }); x += lens[bi][i] * s; });
+      });
+      tone(c, out, { wave: lead, f: N('C6'), t: x, d: 1.0, v: .11, r: .3 });
+      tone(c, o, { type: 'triangle', f: N('C3'), t: x, d: 1.0, v: .25, r: .3 });
+      snare(c, o, x, .3); hat(c, o, x + .15); snare(c, o, x - s, .15);
+    },
+  },
+  {
+    id: 'korobeiniki', group: 'music', name: 'Korobeiniki 8-bit', dur: 10,
+    desc: 'The Russian folk song everyone knows from Tetris, played on 2A03-style channels: pulse lead, octave-bouncing triangle bass, noise hi-hats. Public domain melody, recognizable instantly.',
+    play(c, o, t) {
+      const q = .3, lead = pulse(c, .25), out = echo(c, o, q * .75, .18, .15);
+      let x = t;
+      KORO.forEach(([n, l]) => { if (n !== 'R') tone(c, out, { wave: lead, f: N(n), t: x, d: l * q * .88, v: .1 }); x += l * q; });
+      ['E2', 'A2', 'E2', 'A2', 'D2', 'C2', 'E2', 'A2'].forEach((r, bar) => {
+        for (let i = 0; i < 8; i++) {
+          const tt = t + bar * 4 * q + i * q / 2;
+          tone(c, o, { type: 'triangle', f: N(r) * (i % 2 ? 2 : 1), t: tt, d: q / 2 * .85, v: .24 });
+          hat(c, o, tt, i % 2 ? .03 : .05);
+        }
+      });
+    },
+  },
+  {
+    id: 'synthwave', group: 'music', name: 'Night Drive', dur: 10,
+    desc: 'Short synthwave loop: Am → F → C → G with detuned saw pads, a 16th-note arpeggio through tape echo, a pulsing bass and a four-on-the-floor kick. Good for looping until you hit stop.',
+    play(c, o, t) {
+      const beat = .6, bar = beat * 4;
+      const chords = [['A', 'C', 'E'], ['F', 'A', 'C'], ['C', 'E', 'G'], ['G', 'B', 'D']];
+      const pad = lowpass(c, o, 900, 1.5);
+      pad.frequency.setValueAtTime(500, t); pad.frequency.linearRampToValueAtTime(2200, t + bar * 4);
+      const bass = lowpass(c, o, 700, 3), arp = echo(c, o, beat * .75, .4, .35);
+      chords.forEach((ch, i) => {
+        const t0 = t + i * bar;
+        ch.forEach(n => [-9, 9].forEach(dt => tone(c, pad, { type: 'sawtooth', f: N(n + '4'), t: t0, d: bar + .05, v: .045, a: .25, r: .3, detune: dt })));
+        for (let k = 0; k < 8; k++) tone(c, bass, { type: 'sawtooth', f: N(ch[0] + '2'), t: t0 + k * beat / 2, d: beat / 2 * .8, v: .16, shape: 'pluck' });
+        const notes = [ch[0] + '5', ch[1] + '5', ch[2] + '5', ch[0] + '6'];
+        for (let k = 0; k < 16; k++) tone(c, arp, { type: 'square', f: N(notes[k % 4]) / (k % 8 < 4 ? 2 : 1), t: t0 + k * beat / 4, d: .14, v: .045, shape: 'pluck' });
+        for (let b = 0; b < 4; b++) {
+          kick(c, o, t0 + b * beat, .7);
+          if (b % 2) snare(c, o, t0 + b * beat, .22);
+          hat(c, o, t0 + b * beat + beat / 2, .05);
+        }
+      });
+    },
+  },
+  {
+    id: 'fm-bells', gain: 3.5, group: 'music', name: 'Soft Landing', dur: 5.5,
+    desc: 'Gentle FM glass bells in a pentatonic phrase with a long echo. The polite option for when you are deep in focus and don’t want a heart attack.',
+    play(c, o, t) {
+      const out = echo(c, o, .42, .38, .35);
+      const seq = [['E5', 0], ['G5', .3], ['A5', .6], ['C6', .9], ['A5', 1.5], ['G5', 1.8], ['E5', 2.1], ['D5', 2.7], ['E5', 3.0], ['G5', 3.3], ['E5', 3.6]];
+      seq.forEach(([n, d], i) => bell(c, out, N(n), t + d, i === seq.length - 1 ? .14 : .1, i === seq.length - 1 ? 2.4 : 1.6));
+      bell(c, out, N('A3'), t, .06, 3, 1.0); bell(c, out, N('C4'), t + 2.1, .06, 3, 1.0);
+    },
+  },
+  {
+    id: 'terminal-bel', gain: 6, group: 'sfx', name: 'Terminal BEL (^G)', dur: 2.0,
+    desc: 'ASCII 0x07. Three short square-wave beeps, twice, like an old VT100 or a PC speaker. Dry, short, unmistakable.',
+    play(c, o, t) { for (let r = 0; r < 2; r++) for (let i = 0; i < 3; i++) tone(c, o, { type: 'square', f: 880, t: t + r * 1.0 + i * .16, d: .1, v: .1 }); },
+  },
+  {
+    id: 'morse', gain: 3, group: 'sfx', name: 'Morse: TIME UP', dur: MORSE_TXT.units * morseDot + .6,
+    desc: '“TIME UP” in CW at about 16 WPM, a 650 Hz tone over faint shortwave static. Ham radio operators will get it.',
+    play(c, o, t) {
+      const total = MORSE_TXT.units * morseDot;
+      noise(c, o, { t, d: total + .5, v: .02, ft: 'bandpass', ff: 1100, q: .5, shape: 'gate', a: .1, r: .2 });
+      MORSE_TXT.ev.forEach(([u, len]) => tone(c, o, { type: 'sine', f: 650, t: t + .2 + u * morseDot, d: len * morseDot, v: .22, a: .005, r: .006 }));
+    },
+  },
+  {
+    id: 'dialup', gain: 4, group: 'sfx', name: 'Dial-up Handshake', dur: 5.4,
+    desc: 'A compressed 56k modem connect: dial tone, DTMF 555-1337, answer tone, FSK warble, screech, then the hiss of “connected”. Pure nostalgia, quite loud.',
+    play(c, o, t) {
+      tone(c, o, { type: 'sine', f: 350, t, d: .5, v: .08 }); tone(c, o, { type: 'sine', f: 440, t, d: .5, v: .08 });
+      const dtmf = { 1: [697, 1209], 3: [697, 1477], 5: [770, 1336], 7: [852, 1209] };
+      [...'5551337'].forEach((k, i) => { const tt = t + .6 + i * .13; dtmf[k].forEach(f => tone(c, o, { type: 'sine', f, t: tt, d: .08, v: .08, r: .005 })); });
+      let x = t + .6 + 7 * .13 + .2;
+      tone(c, o, { type: 'sine', f: 2100, t: x, d: .8, v: .07 }); x += .85;
+      const fsk = c.createOscillator(), g = c.createGain(), r = rng(7);
+      fsk.type = 'sine';
+      for (let k = 0; k < 30; k++) fsk.frequency.setValueAtTime(r() > .5 ? 980 : 1180, x + k * .02);
+      env(g, x, { d: .6, v: .08 }); fsk.connect(g).connect(o); fsk.start(x); fsk.stop(x + .65);
+      x += .6;
+      noise(c, o, { t: x, d: 1.0, v: .14, ft: 'bandpass', ff: 3000, fslide: 1200, q: 4, shape: 'gate' });
+      tone(c, o, { type: 'sawtooth', f: 1800, slide: 2600, t: x, d: 1.0, v: .03 });
+      tone(c, o, { type: 'square', f: 1200, t: x + .3, d: .4, v: .03 });
+      x += 1.0;
+      noise(c, o, { t: x, d: 1.2, v: .08, ft: 'lowpass', ff: 6000, fslide: 1500, shape: 'pluck' });
+    },
+  },
+  {
+    id: 'droid', gain: 5, group: 'sfx', name: 'Droid Chirps', dur: 2.4,
+    desc: 'An excited little astromech. Seeded random sine chirps with pitch slides and wobble, the same every time.',
+    play(c, o, t) {
+      const r = rng(42); let x = t;
+      for (let i = 0; i < 15; i++) {
+        const d = .05 + r() * .12, f = 900 + r() * 2400, f2 = 700 + r() * 3400;
+        const osc = tone(c, o, { type: r() > .7 ? 'triangle' : 'sine', f, slide: f2, t: x, d, v: .12, a: .004, r: .015 });
+        if (r() > .6) { const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 25 + r() * 30; lg.gain.value = 200; lfo.connect(lg).connect(osc.frequency); lfo.start(x); lfo.stop(x + d); }
+        x += d + .015 + r() * .06;
+      }
+    },
+  },
+  {
+    id: 'red-alert', gain: 3.5, group: 'sfx', name: 'Red Alert', dur: 3.0,
+    desc: 'Starship klaxon: three rising sawtooth whoops through a filter. Hard to ignore.',
+    play(c, o, t) {
+      const f = lowpass(c, o, 2200, 2);
+      for (let i = 0; i < 3; i++) {
+        const tt = t + i * .95;
+        tone(c, f, { type: 'sawtooth', f: 380, slide: 760, t: tt, d: .7, v: .13, a: .03, r: .08 });
+        tone(c, f, { type: 'square', f: 382, slide: 765, t: tt, d: .7, v: .05, a: .03, r: .08 });
+      }
+    },
+  },
+  {
+    id: 'launch', group: 'sfx', name: 'Launch Sequence', dur: 4.0,
+    desc: 'T-minus beeps (3, 2, 1), a long high “ignition” tone, then a deep rocket rumble fading out.',
+    play(c, o, t) {
+      [0, .6, 1.2].forEach(d => tone(c, o, { type: 'sine', f: 1000, t: t + d, d: .12, v: .2, r: .01 }));
+      tone(c, o, { type: 'sine', f: 2000, t: t + 1.8, d: .6, v: .18 });
+      noise(c, o, { t: t + 2.0, d: 2.7, v: .5, ft: 'lowpass', ff: 400, fslide: 60, a: .15, shape: 'pluck' });
+      tone(c, o, { type: 'sine', f: 55, slide: 35, t: t + 2.0, d: 2.5, v: .35, a: .2, shape: 'pluck' });
+    },
+  },
+  {
+    id: 'geiger', group: 'sfx', name: 'Geiger Counter', dur: 3.4,
+    desc: 'Radiation detector ticks that speed up from sparse to a frantic buzz, ending in a warning beep. Rising tension, then the alarm.',
+    play(c, o, t) {
+      const r = rng(3); let x = t;
+      while (x < t + 2.5) {
+        noise(c, o, { t: x, d: .006, v: .5, ft: 'highpass', ff: 1500 });
+        const p = (x - t) / 2.5;
+        x += (.25 * (1 - p) ** 2.5 + .008) * (.4 + r() * 1.2);
+      }
+      for (let i = 0; i < 3; i++) tone(c, o, { type: 'square', f: 1760, t: t + 2.6 + i * .25, d: .15, v: .07 });
+    },
+  },
+];
+
+// ---------- playback ----------
+let ac, master, analyser, bus, current, loopTimer;
+const vol = document.getElementById('vol');
+function ctx() {
+  if (!ac) {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    const comp = ac.createDynamicsCompressor();
+    comp.threshold.value = -10; comp.ratio.value = 4;
+    master = ac.createGain(); master.gain.value = vol.value;
+    analyser = ac.createAnalyser(); analyser.fftSize = 2048;
+    master.connect(comp); comp.connect(analyser); analyser.connect(ac.destination);
+    drawScope();
+  }
+  if (ac.state === 'suspended') ac.resume();
+  return ac;
+}
+vol.oninput = () => master && (master.gain.value = vol.value);
+function stop() {
+  clearTimeout(loopTimer);
+  if (bus) { const b = bus; b.gain.setTargetAtTime(0, ac.currentTime, .03); setTimeout(() => b.disconnect(), 300); bus = null; }
+  current = null;
+  document.querySelectorAll('.card').forEach(x => x.classList.remove('playing'));
+  document.getElementById('now').textContent = '';
+}
+function play(snd, looping) {
+  stop();
+  const c = ctx();
+  bus = c.createGain(); bus.gain.value = snd.gain || 1; bus.connect(master);
+  current = snd;
+  snd.play(c, bus, c.currentTime + .05);
+  document.getElementById('card-' + snd.id).classList.add('playing');
+  document.getElementById('now').textContent = '▶ ' + snd.name + (looping ? ' (loop)' : '');
+  loopTimer = setTimeout(() => { if (current === snd) looping ? play(snd, true) : stop(); }, (snd.dur + (looping ? .8 : .3)) * 1000);
+}
+document.getElementById('stop').onclick = () => { stop(); document.querySelectorAll('.loop').forEach(b => b.classList.remove('on')); };
+
+async function render(snd) {
+  const len = Math.ceil((snd.dur + .8) * SR);
+  const oc = new OfflineAudioContext(2, len, SR);
+  const comp = oc.createDynamicsCompressor(); comp.threshold.value = -10; comp.ratio.value = 4;
+  const g = oc.createGain(); g.gain.value = .8 * (snd.gain || 1);
+  g.connect(comp); comp.connect(oc.destination);
+  snd.play(oc, g, .05);
+  return oc.startRendering();
+}
+function encodeWav(buf) {
+  const ch = buf.numberOfChannels, n = buf.length, bytes = 44 + n * ch * 2, dv = new DataView(new ArrayBuffer(bytes));
+  const w = (off, s) => [...s].forEach((x, i) => dv.setUint8(off + i, x.charCodeAt(0)));
+  w(0, 'RIFF'); dv.setUint32(4, bytes - 8, true); w(8, 'WAVE'); w(12, 'fmt ');
+  dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, ch, true); dv.setUint32(24, SR, true);
+  dv.setUint32(28, SR * ch * 2, true); dv.setUint16(32, ch * 2, true); dv.setUint16(34, 16, true);
+  w(36, 'data'); dv.setUint32(40, n * ch * 2, true);
+  const data = [...Array(ch)].map((_, i) => buf.getChannelData(i));
+  let off = 44;
+  for (let i = 0; i < n; i++) for (let k = 0; k < ch; k++) { const s = Math.max(-1, Math.min(1, data[k][i])); dv.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7fff, true); off += 2; }
+  return new Blob([dv], { type: 'audio/wav' });
+}
+async function wav(snd) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(encodeWav(await render(snd)));
+  a.download = `tik-${snd.id}.wav`; a.click();
+}
+
+function drawScope() {
+  const cv = document.getElementById('scope'), g = cv.getContext('2d'), data = new Uint8Array(analyser.fftSize);
+  (function frame() {
+    analyser.getByteTimeDomainData(data);
+    g.fillStyle = 'rgba(3,8,3,.35)'; g.fillRect(0, 0, cv.width, cv.height);
+    g.strokeStyle = '#39ff6a'; g.lineWidth = 2; g.shadowColor = '#39ff6a'; g.shadowBlur = 8;
+    g.beginPath();
+    for (let i = 0; i < data.length; i++) { const x = i / data.length * cv.width, y = data[i] / 255 * cv.height; i ? g.lineTo(x, y) : g.moveTo(x, y); }
+    g.stroke();
+    requestAnimationFrame(frame);
+  })();
+}
+
+for (const snd of SOUNDS) {
+  const el = document.createElement('div');
+  el.className = 'card'; el.id = 'card-' + snd.id;
+  el.innerHTML = `<h2>${snd.name}<small>${snd.dur.toFixed(1)}s</small></h2><p>${snd.desc}</p>
+    <div class="btns"><button class="play">▶ play</button><button class="loop">⟳ loop</button><button class="dl">⬇ wav</button></div>`;
+  el.querySelector('.play').onclick = () => play(snd, false);
+  el.querySelector('.loop').onclick = e => { const on = !e.target.classList.contains('on'); document.querySelectorAll('.loop').forEach(b => b.classList.remove('on')); if (on) { e.target.classList.add('on'); play(snd, true); } else stop(); };
+  el.querySelector('.dl').onclick = () => wav(snd);
+  document.getElementById(snd.group).append(el);
+}
+</script>
+</body></html>
