@@ -1,0 +1,650 @@
+<title>tik-tik-tik Hardware</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout: a hardware catalog. Each concept is a "studio shot" (stage with its own backdrop) above a spec sheet. */
+:root {
+  --bg: #e9ebec;
+  --card: #f6f7f7;
+  --fg: #16181a;
+  --muted: #5d646b;
+  --line: #d2d6d9;
+  --accent: #e2531c;
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #0f1113; --card: #171a1d; --fg: #e8ebed; --muted: #959ca4; --line: #272b30; --accent: #ff7440; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #0f1113; --card: #171a1d; --fg: #e8ebed; --muted: #959ca4; --line: #272b30; --accent: #ff7440; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 14px/1.55 var(--display); font-variation-settings: "wdth" 100; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 40px 72px; }
+
+header.top { display: grid; gap: 14px; margin-bottom: 26px; }
+.eyebrow { font: 500 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 0; font-size: clamp(34px, 6vw, 64px); line-height: .95; font-weight: 800; font-variation-settings: "wdth" 125; letter-spacing: -.02em; text-wrap: balance; }
+h1 span { color: var(--accent); }
+.lede { margin: 0; max-width: 62ch; color: var(--muted); font-size: 15px; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; padding-block: 12px; margin-bottom: 26px; background: var(--bg); border-bottom: 1px solid var(--line); font: 12px var(--mono); color: var(--muted); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+.seg button { font: 500 12px var(--mono); padding: 5px 11px; border: 0; background: var(--card); color: var(--fg); cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 470px), 1fr)); gap: 22px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; min-width: 0; }
+.meta { padding: 18px 20px 20px; display: grid; gap: 10px; }
+.meta header { display: flex; align-items: baseline; gap: 10px; }
+.meta .no { font: 500 12px var(--mono); color: var(--muted); }
+.meta h2 { margin: 0; font-size: 22px; font-weight: 750; font-variation-settings: "wdth" 115; letter-spacing: -.01em; }
+.meta p { margin: 0; color: var(--muted); max-width: 62ch; }
+.meta dl { margin: 4px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; border-top: 1px solid var(--line); padding-top: 12px; }
+.meta dl div { min-width: 0; }
+.meta dt { font: 500 10px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.meta dd { margin: 2px 0 0; font-size: 13px; line-height: 1.4; }
+.meta .how { font-size: 13px; color: var(--fg); border-top: 1px solid var(--line); padding-top: 10px; }
+.meta .how b { font: 500 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-right: 6px; }
+@media (max-width: 420px) { .meta dl { grid-template-columns: 1fr; } }
+
+footer { margin-top: 36px; color: var(--muted); font: 12px var(--mono); max-width: 80ch; }
+
+/* ---------- stages (fixed "photo" backdrops; they don't follow the page theme) ---------- */
+.stage { position: relative; height: 380px; display: grid; place-items: center; overflow: hidden; background: var(--st); perspective: 1100px; isolation: isolate; border-bottom: 1px solid var(--line); }
+.stage::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(110% 70% at 50% 15%, rgba(255,255,255,.22), transparent 62%), linear-gradient(180deg, transparent 58%, rgba(0,0,0,.14)); }
+.chip { position: absolute; left: 14px; top: 12px; font: 500 10px var(--mono); letter-spacing: .12em; text-transform: uppercase; padding: 4px 8px; border-radius: 20px; background: rgba(0,0,0,.28); color: #fff; backdrop-filter: blur(4px); }
+.chip[data-s="running"]::before, .chip[data-s="done"]::before { content: "● "; color: #7dffb0; }
+.chip[data-s="done"]::before { color: #ff8a65; }
+
+.dev { position: relative; flex: none; }
+.dev button { font: inherit; color: inherit; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.dev button:focus-visible { outline: 2px solid #ff7a3d; outline-offset: 3px; }
+.dev canvas { display: block; width: 100%; height: 100%; }
+.shadow { position: absolute; left: 50%; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.5), rgba(0,0,0,0)); pointer-events: none; z-index: -1; }
+.flash [data-act="reset"] { animation: rstblink .32s steps(1) 3; }
+@keyframes rstblink { 50% { filter: brightness(1.9) drop-shadow(0 0 6px #fff); } }
+@keyframes pulse { 50% { opacity: .25; } }
+
+/* ---------- 01 CUBE ---------- */
+.d-cube { width: 200px; height: 200px; margin-top: 24px; }
+.d-cube .cube { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(-22deg) rotateY(-34deg); }
+.d-cube .f { position: absolute; inset: 0; border-radius: 12px; backface-visibility: hidden; }
+.d-cube .front { transform: translateZ(100px); background: repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 1px, transparent 1px 3px), linear-gradient(165deg, #e6e9ec, #bcc1c7 55%, #a2a8af); box-shadow: inset 0 0 0 1px rgba(255,255,255,.4); }
+.d-cube .top { transform: rotateX(90deg) translateZ(100px); background: repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,.08) 0 1px, transparent 1px 3px), linear-gradient(135deg, #f3f5f6, #d3d7db); }
+.d-cube .side { transform: rotateY(90deg) translateZ(100px); background: repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 1px, transparent 1px 3px), linear-gradient(165deg, #a7acb2, #7b8188); }
+.d-cube .glass { position: absolute; left: 18px; right: 18px; top: 20px; height: 104px; border-radius: 8px; background: #060708; padding: 10px 8px; box-shadow: inset 0 0 0 2px #121417, 0 1px 0 rgba(255,255,255,.6); overflow: hidden; }
+.d-cube .glass::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,.13), transparent 42%); pointer-events: none; }
+.d-cube .presets { position: absolute; left: 22px; right: 22px; top: 144px; display: flex; justify-content: space-between; font: 500 9px var(--mono); color: rgba(30,34,38,.5); text-shadow: 0 1px 0 rgba(255,255,255,.55); }
+.d-cube .presets span { position: relative; }
+.d-cube .presets span.sel { color: #0e1012; }
+.d-cube .presets span.sel::before { content: ""; position: absolute; left: 50%; top: -6px; width: 3px; height: 3px; margin-left: -1.5px; border-radius: 50%; background: #0e1012; }
+.d-cube .brand { position: absolute; left: 0; right: 0; bottom: 16px; text-align: center; font: 500 7px var(--mono); letter-spacing: .4em; color: rgba(30,34,38,.45); text-shadow: 0 1px 0 rgba(255,255,255,.5); }
+.d-cube .btn-main { position: absolute; left: 62px; top: 62px; width: 76px; height: 76px; border-radius: 50%; background: repeating-radial-gradient(circle, rgba(0,0,0,.035) 0 1px, transparent 1px 2.5px), radial-gradient(circle at 40% 35%, #fdfdfd, #ccd0d4 70%, #aeb3b9); box-shadow: 0 0 0 4px #c4c9ce, 0 0 0 5px rgba(0,0,0,.18), inset 0 -3px 6px rgba(0,0,0,.15); transition: box-shadow .3s; }
+.d-cube[data-state="running"] .btn-main { box-shadow: 0 0 0 4px #ffffff, 0 0 16px 4px rgba(255,255,255,.95), inset 0 -3px 6px rgba(0,0,0,.15); }
+.d-cube[data-state="done"] .btn-main { animation: pulse 1.2s infinite; }
+.d-cube .btn-main:active { transform: scale(.96); }
+.d-cube .pin { position: absolute; right: 22px; top: 22px; width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(circle, #3a3e43 35%, #9ca2a8 40%, #c8ccd0 70%); box-shadow: inset 0 1px 2px rgba(0,0,0,.4); }
+.d-cube .side button { position: absolute; left: 83px; width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(#979ca2, #b5babf); box-shadow: inset 0 1px 3px rgba(0,0,0,.4), 0 1px 0 rgba(255,255,255,.2); color: #2e3236; font: 500 18px/34px var(--mono); }
+.d-cube .side .minus { top: 54px; }
+.d-cube .side .plus { top: 112px; }
+.d-cube .shadow { width: 340px; height: 90px; top: 150px; }
+
+/* ---------- 02 PUCK ---------- */
+.d-puck { width: 280px; height: 298px; }
+.d-puck .edge { position: absolute; left: 0; top: 18px; width: 280px; height: 280px; border-radius: 50%; background: linear-gradient(90deg, #0b0b0c, #2b2b2e 50%, #0b0b0c); }
+.d-puck .ring { position: absolute; left: 0; top: 0; width: 280px; height: 280px; border-radius: 50%; background: repeating-conic-gradient(#303034 0 1.5deg, #18181a 1.5deg 3deg); box-shadow: inset 0 2px 1px rgba(255,255,255,.18), inset 0 -2px 2px rgba(0,0,0,.6); }
+.d-puck .band { position: absolute; left: 14px; top: 14px; width: 252px; height: 252px; border-radius: 50%; background: radial-gradient(circle at 50% 30%, #252528, #161618); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+.d-puck .rot { position: absolute; inset: 0; transform: rotate(calc(var(--idx) * -51.4286deg)); transition: transform .5s cubic-bezier(.3,1.35,.5,1); pointer-events: none; }
+.d-puck .rot span { position: absolute; left: 50%; top: 50%; width: 24px; margin-left: -12px; margin-top: -7px; text-align: center; font: 500 10px/14px var(--mono); color: #77777d; transform: rotate(var(--a)) translateY(-111px); }
+.d-puck .rot span.sel { color: #fff; }
+.d-puck .marker { position: absolute; left: 136px; top: 4px; width: 8px; height: 8px; border-radius: 50%; background: #ff6a2b; box-shadow: 0 0 6px #ff6a2b; pointer-events: none; }
+.d-puck .hit { position: absolute; left: 0; top: 0; width: 280px; height: 280px; border-radius: 50%; }
+.d-puck .hit.prev { clip-path: inset(0 50% 0 0); cursor: w-resize; }
+.d-puck .hit.next { clip-path: inset(0 0 0 50%); cursor: e-resize; }
+.d-puck .face { position: absolute; left: 43px; top: 43px; width: 194px; height: 194px; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 40%, #131315, #050506); box-shadow: inset 0 0 0 3px #0a0a0b, inset 0 6px 16px rgba(0,0,0,.85), 0 0 0 1px rgba(255,255,255,.1); }
+.d-puck .face::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(140deg, rgba(255,255,255,.12), transparent 38%); pointer-events: none; }
+.d-puck .pin { position: absolute; left: 123px; top: 284px; width: 34px; height: 9px; border-radius: 5px; background: linear-gradient(#4a4a4f, #2c2c30); box-shadow: inset 0 1px 0 rgba(255,255,255,.15); }
+.d-puck .shadow { width: 360px; height: 80px; top: 250px; }
+
+/* ---------- 03 WEDGE ---------- */
+.d-wedge { width: 322px; height: 232px; transform: rotateX(26deg); transform-origin: 50% 100%; margin-top: -10px; }
+.d-wedge .lip { position: absolute; left: 4px; right: 4px; bottom: -4px; height: 40px; border-radius: 0 0 16px 16px; background: linear-gradient(#b3b4b0, #8c8d89); }
+.d-wedge .plate { position: absolute; inset: 0 0 18px 0; border-radius: 16px; background: linear-gradient(180deg, #e6e7e4, #d0d1cd); box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,.08); padding: 16px 18px 12px; display: grid; grid-template-columns: 1fr 70px; grid-template-rows: 100px auto auto; gap: 12px 16px; }
+.d-wedge .lcd { background: #0b0c0c; border-radius: 7px; padding: 8px; box-shadow: inset 0 0 0 3px #1c1d1d, 0 1px 0 #fff; }
+.d-wedge .go { align-self: center; justify-self: center; width: 64px; height: 64px; border-radius: 50%; background: radial-gradient(circle at 40% 32%, #ff8a55, #ff5a1f 55%, #e2480f); box-shadow: 0 4px 0 #b4380b, 0 6px 10px rgba(0,0,0,.18); color: #fff; font: 500 9px var(--mono); letter-spacing: .08em; transition: transform .06s; }
+.d-wedge .go:active { transform: translateY(3px); box-shadow: 0 1px 0 #b4380b; }
+.d-wedge[data-state="running"] .go { box-shadow: 0 4px 0 #b4380b, 0 0 0 5px rgba(255,90,31,.22), 0 0 18px rgba(255,90,31,.5); }
+.d-wedge .keys { grid-column: 1 / -1; display: flex; justify-content: space-between; }
+.d-wedge .keys button { display: grid; justify-items: center; gap: 4px; font: 500 8px var(--mono); color: #6b6c68; }
+.d-wedge .keys i { width: 5px; height: 5px; border-radius: 50%; background: #a9aaa5; }
+.d-wedge .keys button.sel i { background: #ff5a1f; box-shadow: 0 0 6px #ff5a1f; }
+.d-wedge .keys b { width: 28px; height: 26px; border-radius: 6px; background: linear-gradient(#f7f7f5, #e7e7e4); box-shadow: 0 3px 0 #a9aaa6; }
+.d-wedge .keys button:active b { transform: translateY(2px); box-shadow: 0 1px 0 #a9aaa6; }
+.d-wedge .keys .rst b { background: linear-gradient(#55575a, #3e4043); box-shadow: 0 3px 0 #222; }
+.d-wedge .silk { grid-column: 1 / -1; display: flex; justify-content: space-between; font: 500 7.5px var(--mono); letter-spacing: .25em; color: #8f908b; text-transform: uppercase; }
+.d-wedge .screw { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: radial-gradient(circle, #9fa09c 30%, #c3c4c0 34%); }
+.d-wedge .shadow { width: 400px; height: 90px; bottom: -40px; }
+
+/* ---------- 04 SLATE ---------- */
+.d-slate { width: 300px; height: 210px; transform: rotateX(10deg) rotateZ(-3deg); margin-top: -6px; }
+.d-slate .stand { position: absolute; left: 120px; width: 60px; bottom: -34px; height: 70px; background: linear-gradient(#3a3a38, #151514); transform: skewX(-6deg); border-radius: 3px 3px 6px 6px; z-index: -1; }
+.d-slate .card2 { position: absolute; inset: 0; border-radius: 16px; background: linear-gradient(160deg, #f7f6f2, #e3e1db); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(0,0,0,.06), 0 14px 24px -10px rgba(0,0,0,.6); }
+.d-slate .ink { position: absolute; left: 14px; right: 14px; top: 22px; bottom: 26px; background-color: #d8d7cf; background-image: var(--noise); border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.1); display: grid; grid-template-rows: 18px 1fr 20px; padding: 6px 10px; color: #1d1d1b; font: 500 9px var(--mono); letter-spacing: .06em; }
+.d-slate .ink .row1 { display: flex; justify-content: space-between; text-transform: uppercase; }
+.d-slate .ink .row3 { display: flex; justify-content: space-between; align-items: center; }
+.d-slate .ink .row3 span { padding: 1px 3px; }
+.d-slate .ink .row3 span.sel { background: #1d1d1b; color: #d8d7cf; }
+.d-slate .ink canvas { min-height: 0; }
+.d-slate .tabs { position: absolute; top: -8px; right: 22px; display: flex; gap: 8px; }
+.d-slate .tabs button { position: relative; width: 38px; height: 28px; font: 500 6.5px var(--mono); letter-spacing: .14em; color: #8a877f; text-transform: uppercase; padding-top: 14px; }
+.d-slate .tabs button::before { content: ""; position: absolute; left: 4px; right: 4px; top: 0; height: 8px; border-radius: 4px 4px 0 0; background: linear-gradient(#d9d6cf, #c3c0b8); }
+.d-slate .tabs button:active::before { transform: translateY(2px); }
+.d-slate .foot { position: absolute; left: 16px; right: 16px; bottom: 8px; display: flex; justify-content: space-between; font: 500 7px var(--mono); letter-spacing: .2em; color: #9d9a92; text-transform: uppercase; }
+.d-slate .shadow { width: 360px; height: 60px; bottom: -58px; }
+
+/* ---------- 05 WALNUT ---------- */
+.d-walnut { width: 312px; height: 236px; }
+.d-walnut .lid { position: absolute; left: 0; right: 0; top: 34px; height: 24px; clip-path: polygon(4% 0, 96% 0, 100% 100%, 0 100%); background: repeating-linear-gradient(90deg, rgba(0,0,0,.08) 0 2px, transparent 2px 9px), linear-gradient(#8a5a37, #6d462b); }
+.d-walnut .block { position: absolute; left: 0; right: 0; bottom: 0; height: 178px; border-radius: 4px 4px 10px 10px; background: radial-gradient(ellipse 130px 12px at 28% 34%, rgba(0,0,0,.2), transparent 70%), radial-gradient(ellipse 170px 9px at 72% 76%, rgba(0,0,0,.16), transparent 70%), radial-gradient(ellipse 90px 6px at 60% 12%, rgba(255,220,180,.07), transparent 70%), repeating-linear-gradient(178.5deg, rgba(0,0,0,.11) 0 2px, transparent 2px 7px, rgba(255,255,255,.04) 7px 8px, transparent 8px 13px), linear-gradient(180deg, #6a4329, #482b19); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), inset 0 -12px 22px rgba(0,0,0,.28); }
+.d-walnut .window { position: absolute; left: 22px; right: 22px; top: 20px; height: 110px; border-radius: 6px; background: linear-gradient(180deg, #150b06, #0a0503); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 1px 0 rgba(255,255,255,.14), inset 0 3px 8px rgba(0,0,0,.8); overflow: hidden; }
+.d-walnut .window::after { content: ""; position: absolute; inset: 0; background: linear-gradient(170deg, rgba(255,255,255,.1), transparent 35%); pointer-events: none; }
+.d-walnut .window .cv { position: absolute; left: 10px; right: 10px; top: 6px; bottom: 22px; }
+.d-walnut .scale { position: absolute; left: 22px; right: 22px; bottom: 7px; display: flex; justify-content: space-between; font: 500 8px var(--mono); color: rgba(255,170,80,.22); }
+.d-walnut .scale span.sel { color: #ffb24a; text-shadow: 0 0 6px rgba(255,150,40,.9); }
+.d-walnut .plate { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); padding: 3px 10px; border-radius: 2px; background: linear-gradient(180deg, #e8cd85, #b48b3e); font: 500 7.5px var(--mono); letter-spacing: .22em; color: #4a3412; box-shadow: 0 1px 1px rgba(0,0,0,.4); white-space: nowrap; }
+.d-walnut .pin { position: absolute; right: 22px; bottom: 15px; display: flex; align-items: center; gap: 5px; font: 500 7px var(--mono); letter-spacing: .14em; color: rgba(255,225,190,.45); text-transform: uppercase; }
+.d-walnut .pin::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #f0d590, #9b7530); box-shadow: 0 1px 1px rgba(0,0,0,.5); }
+.d-walnut .knob { position: absolute; left: 58px; top: 2px; width: 66px; height: 50px; }
+.d-walnut .knob .cyl { position: absolute; left: 0; right: 0; top: 20px; bottom: 0; border-radius: 0 0 33px 33px / 0 0 10px 10px; background: repeating-linear-gradient(90deg, rgba(0,0,0,.16) 0 1px, transparent 1px 4px), linear-gradient(90deg, #6d4f17, #e9c877 32%, #b38a3a 62%, #5f4413); }
+.d-walnut .knob .cap { position: absolute; left: 0; top: -12px; width: 66px; height: 66px; border-radius: 50%; transform: scaleY(.33); background: radial-gradient(circle at 45% 40%, #f7e3a6, #c39b48 70%, #8c6a26); }
+.d-walnut .knob .cap i { position: absolute; left: 31px; top: 4px; width: 4px; height: 26px; border-radius: 2px; background: #4a3410; transform-origin: 2px 29px; transform: rotate(calc(var(--idx) * 45deg - 135deg)); transition: transform .4s cubic-bezier(.3,1.4,.5,1); }
+.d-walnut .push { position: absolute; right: 66px; top: 14px; width: 40px; height: 36px; }
+.d-walnut .push .cyl { position: absolute; left: 0; right: 0; top: 12px; bottom: 0; border-radius: 0 0 20px 20px / 0 0 7px 7px; background: linear-gradient(90deg, #6d4f17, #e9c877 32%, #b38a3a 62%, #5f4413); transition: height .06s; }
+.d-walnut .push .cap { position: absolute; left: 0; top: 4px; width: 40px; height: 16px; border-radius: 50%; background: radial-gradient(circle at 45% 40%, #f7e3a6, #c39b48 70%, #8c6a26); transition: transform .06s; }
+.d-walnut .push:active .cap { transform: translateY(4px); }
+.d-walnut .led { position: absolute; right: 52px; top: 46px; width: 5px; height: 5px; border-radius: 50%; background: #3a2414; }
+.d-walnut[data-state="running"] .led { background: #ffb24a; box-shadow: 0 0 6px #ff9a2a; }
+.d-walnut[data-state="done"] .led { background: #ffb24a; box-shadow: 0 0 6px #ff9a2a; animation: pulse 1.2s infinite; }
+.d-walnut .shadow { width: 400px; height: 70px; bottom: -34px; }
+
+/* ---------- 06 CLEAR ---------- */
+.d-clear { width: 312px; height: 198px; transform: rotateX(18deg); margin-top: -8px; }
+.d-clear .depth { position: absolute; left: 3px; right: 3px; top: 10px; bottom: -12px; border-radius: 24px; background: rgba(150,175,195,.18); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+.d-clear .pcb { position: absolute; inset: 12px; border-radius: 14px; background: radial-gradient(circle at 30% 20%, #1a1e22, #0f1214); overflow: hidden; }
+.d-clear svg.tr { position: absolute; inset: 0; width: 100%; height: 100%; }
+.d-clear .oled { position: absolute; left: 16px; top: 14px; width: 160px; height: 96px; border-radius: 4px; background: #1b3a78; box-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.d-clear .oled::before { content: ""; position: absolute; left: 50px; right: 50px; top: 3px; height: 4px; background: repeating-linear-gradient(90deg, #d6b25a 0 4px, transparent 4px 9px); }
+.d-clear .oled .scr { position: absolute; left: 7px; right: 7px; top: 11px; bottom: 9px; background: #020304; border-radius: 2px; padding: 6px 4px; }
+.d-clear .mcu { position: absolute; right: 30px; top: 22px; width: 54px; height: 54px; background: repeating-linear-gradient(90deg, #b9bcbf 0 2px, transparent 2px 5px) 0 0 / 100% 100%, repeating-linear-gradient(0deg, #b9bcbf 0 2px, transparent 2px 5px); border-radius: 2px; }
+.d-clear .mcu::after { content: "ESP32-C3"; position: absolute; inset: 5px; background: #0a0a0b; border-radius: 2px; color: #7c7f83; font: 500 6px/44px var(--mono); text-align: center; }
+.d-clear .led { position: absolute; right: 44px; top: 90px; width: 7px; height: 5px; border-radius: 1px; background: #2b3a2e; }
+.d-clear[data-state="running"] .led { background: #4dff8a; box-shadow: 0 0 8px #4dff8a; }
+.d-clear[data-state="paused"] .led { background: #ffc94d; box-shadow: 0 0 8px #ffc94d; }
+.d-clear[data-state="done"] .led { background: #ff5a4d; box-shadow: 0 0 8px #ff5a4d; animation: pulse .6s infinite; }
+.d-clear .usb { position: absolute; right: -4px; top: 74px; width: 10px; height: 26px; border-radius: 3px; background: linear-gradient(90deg, #9aa0a6, #e3e6e8); z-index: 4; }
+.d-clear .btns { position: absolute; left: 16px; right: 16px; bottom: 10px; display: flex; gap: 18px; }
+.d-clear .btns button { display: grid; justify-items: center; gap: 3px; font: 500 6.5px var(--mono); letter-spacing: .12em; color: #e8e8e8; }
+.d-clear .btns b { position: relative; width: 26px; height: 26px; border-radius: 3px; background: linear-gradient(#d6d9db, #9fa4a8); box-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.d-clear .btns b::after { content: ""; position: absolute; left: 5px; top: 5px; width: 16px; height: 16px; border-radius: 50%; background: var(--cap); box-shadow: inset 0 -2px 2px rgba(0,0,0,.3), 0 1px 1px rgba(0,0,0,.3); }
+.d-clear .btns button:active b::after { transform: scale(.9); }
+.d-clear .case { position: absolute; inset: 0; border-radius: 24px; background: linear-gradient(150deg, rgba(255,255,255,.3), rgba(255,255,255,.04) 38%, rgba(255,255,255,.1) 70%, rgba(255,255,255,.02)); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.45), inset 0 0 0 7px rgba(180,205,225,.1); pointer-events: none; z-index: 3; }
+.d-clear .screw { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle, #6d7277 25%, #c7cbcf 30%); z-index: 4; }
+.d-clear .shadow { width: 420px; height: 90px; bottom: -50px; }
+
+/* ---------- 07 DOME ---------- */
+.d-dome { width: 280px; height: 256px; }
+.d-dome .shell { position: absolute; left: 12px; right: 12px; bottom: 38px; height: 204px; border-radius: 50% 50% 10px 10px / 100% 100% 10px 10px; background: radial-gradient(130% 100% at 36% 16%, #ffffff 0%, #f3f1ed 36%, #dcd8d2 74%, #c6c1ba 100%); box-shadow: inset -16px -12px 30px rgba(0,0,0,.07), inset 12px 8px 22px rgba(255,255,255,.75); transform-origin: 50% 100%; transition: transform .12s; overflow: hidden; }
+.d-dome .shell:active { transform: scale(1.015, .965); }
+.d-dome .shell .cv { position: absolute; left: 34px; right: 34px; top: 84px; height: 88px; filter: blur(.4px); }
+.d-dome .base { position: absolute; left: 0; right: 0; bottom: 0; height: 46px; border-radius: 10px 10px 18px 18px / 8px 8px 18px 18px; background: linear-gradient(#ebe8e3, #c0bbb4); box-shadow: inset 0 1px 0 #fff; display: flex; justify-content: center; gap: 4px; padding-top: 7px; }
+.d-dome .base button { width: 28px; display: grid; justify-items: center; gap: 4px; font: 500 7px var(--mono); color: #8a847c; }
+.d-dome .base i { width: 11px; height: 11px; border-radius: 50%; background: #d4d0ca; box-shadow: inset 0 1px 2px rgba(0,0,0,.25), 0 1px 0 #fff; }
+.d-dome .base button.sel i { background: radial-gradient(circle, #ff6b3d 30%, #f3b19a); box-shadow: inset 0 1px 2px rgba(0,0,0,.15), 0 0 8px rgba(255,107,61,.8); }
+.d-dome .base .rst i { background: #b9b4ad; }
+.d-dome .shadow { width: 380px; height: 70px; bottom: -32px; }
+
+/* ---------- 08 BAR ---------- */
+.d-bar { width: min(380px, calc(100vw - 72px)); height: 330px; align-self: end; }
+.d-bar .monitor { position: absolute; left: 0; right: 0; top: 104px; bottom: 0; border-radius: 12px 12px 0 0; background: #0b0c0e; padding: 10px 10px 0; box-shadow: 0 0 0 1px #24272c; }
+.d-bar .screen { height: 100%; border-radius: 3px 3px 0 0; background: linear-gradient(#eef1f5, #eef1f5) 16px 20px / 55% 62% no-repeat, linear-gradient(#272c34, #272c34) 92% 40px / 34% 58% no-repeat, linear-gradient(160deg, #2e4b70, #142236); box-shadow: 0 -20px 60px rgba(90,140,210,.3); opacity: .9; }
+.d-bar .unit { position: absolute; left: 50%; top: 32px; width: 290px; max-width: 100%; transform: translateX(-50%); }
+.d-bar .btop { height: 22px; clip-path: polygon(3% 0, 97% 0, 100% 100%, 0 100%); background: linear-gradient(#9a9fa5, #727780); display: flex; justify-content: center; align-items: center; gap: 8px; }
+.d-bar .btop button { height: 13px; min-width: 24px; padding: 0 6px; border-radius: 4px; background: linear-gradient(#c3c7cc, #9ca1a7); box-shadow: 0 1px 0 #50555b; color: #33373c; font: 500 8px/13px var(--mono); }
+.d-bar .btop button:active { transform: translateY(1px); box-shadow: none; }
+.d-bar .btop .main { min-width: 38px; position: relative; }
+.d-bar .btop .main::after { content: ""; position: absolute; left: 50%; top: 4px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: #50555b; }
+.d-bar[data-state="running"] .btop .main::after { background: #fff; box-shadow: 0 0 6px #fff; }
+.d-bar[data-state="done"] .btop .main::after { background: #fff; animation: pulse 1.2s infinite; }
+.d-bar .bfront { position: relative; height: 56px; border-radius: 0 0 8px 8px; background: linear-gradient(#5c6167, #3a3e43); box-shadow: inset 0 1px 0 rgba(255,255,255,.18); }
+.d-bar .bfront .gl { position: absolute; inset: 8px 12px; border-radius: 4px; background: #040506; box-shadow: inset 0 0 0 1px #1a1c1f; padding: 4px 8px; }
+.d-bar .clip { width: 70px; height: 10px; margin: 0 auto; border-radius: 0 0 4px 4px; background: #24272b; }
+
+/* ---------- 09 TWIST ---------- */
+.d-twist { width: 170px; height: 316px; margin-top: 4px; }
+.d-twist .cap { position: absolute; left: 0; top: 0; width: 170px; height: 46px; border-radius: 50%; background: repeating-radial-gradient(circle at 50% 50%, rgba(0,0,0,.03) 0 1px, transparent 1px 3px), radial-gradient(circle at 45% 38%, #fbfcfd, #c9cdd2 62%, #9aa0a7); box-shadow: inset 0 -2px 3px rgba(0,0,0,.18); z-index: 3; transition: transform .06s; }
+.d-twist .cap:active { transform: translateY(3px); }
+.d-twist .cap::after { content: ""; position: absolute; left: 80px; top: 19px; width: 10px; height: 6px; border-radius: 50%; background: #868c93; }
+.d-twist[data-state="running"] .cap::after { background: #9fd0ff; box-shadow: 0 0 8px #9fd0ff; }
+.d-twist[data-state="done"] .cap::after { background: #9fd0ff; animation: pulse 1.2s infinite; }
+.d-twist .crown { position: absolute; left: 0; top: 23px; width: 170px; height: 70px; border-radius: 0 0 50% 50% / 0 0 22px 22px; background: linear-gradient(90deg, rgba(0,0,0,.38), rgba(255,255,255,.3) 33%, rgba(255,255,255,0) 55%, rgba(0,0,0,.45)), linear-gradient(#dfe2e6, #c9cdd2); overflow: hidden; z-index: 2; }
+.d-twist .crown::before { content: ""; position: absolute; left: 0; right: 0; top: 18px; height: 9px; background: linear-gradient(90deg, rgba(0,0,0,.35), transparent 35%, transparent 60%, rgba(0,0,0,.4)), repeating-linear-gradient(90deg, #aeb3ba 0 2px, #7d838b 2px 4px); }
+.d-twist .crown::after { content: ""; position: absolute; left: 81px; bottom: 6px; border: 4px solid transparent; border-bottom-color: #2b4a86; }
+.d-twist .drum { position: absolute; left: 0; right: 0; top: 32px; height: 18px; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 32%, #000 68%, transparent); mask-image: linear-gradient(90deg, transparent, #000 32%, #000 68%, transparent); }
+.d-twist .strip { display: flex; transform: translateX(calc(63px - var(--idx) * 44px)); transition: transform .45s cubic-bezier(.3,1.3,.5,1); }
+.d-twist .strip span { flex: none; width: 44px; text-align: center; font: 500 11px/18px var(--mono); color: #5d636b; }
+.d-twist .strip span.sel { color: #0f1a30; font-weight: 500; }
+.d-twist .body { position: absolute; left: 0; top: 74px; width: 170px; height: 224px; border-radius: 0 0 50% 50% / 0 0 24px 24px; background: linear-gradient(90deg, #121d38, #34518c 26%, #6886c4 42%, #3a5590 62%, #1a2a52 84%, #0d1630); z-index: 1; }
+.d-twist .win { position: absolute; left: 20px; right: 20px; top: 46px; height: 100px; border-radius: 10px; background: #04060a; box-shadow: inset 0 0 0 2px #0b1222, 0 1px 0 rgba(255,255,255,.15); padding: 8px 8px 6px; overflow: hidden; }
+.d-twist .win::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(255,255,255,.07), transparent 22%, transparent 78%, rgba(0,0,0,.45)); pointer-events: none; }
+.d-twist .foot { position: absolute; left: 50%; top: 178px; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; font: 500 7px var(--mono); letter-spacing: .2em; color: rgba(220,232,255,.6); text-transform: uppercase; }
+.d-twist .foot::before { content: ""; width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid rgba(220,232,255,.55); }
+.d-twist .shadow { width: 300px; height: 60px; bottom: -14px; }
+
+/* ---------- 10 BRICK ---------- */
+.d-brick { width: 312px; height: 252px; }
+.d-brick .lid { position: absolute; left: 0; right: 0; top: 50px; height: 22px; clip-path: polygon(3% 0, 97% 0, 100% 100%, 0 100%); background-color: #bdbab4; background-image: var(--noise); }
+.d-brick .block { position: absolute; left: 0; right: 0; bottom: 0; height: 180px; border-radius: 3px; background-color: #a29f99; background-image: radial-gradient(circle at 18% 70%, rgba(0,0,0,.25) 0 1.5px, transparent 2px), radial-gradient(circle at 82% 30%, rgba(0,0,0,.22) 0 1px, transparent 1.5px), radial-gradient(circle at 64% 88%, rgba(0,0,0,.25) 0 1.5px, transparent 2px), var(--noise), linear-gradient(180deg, rgba(255,255,255,.08), rgba(0,0,0,.12)); box-shadow: inset 0 2px 0 rgba(255,255,255,.25), inset 0 -14px 24px rgba(0,0,0,.18); }
+.d-brick .recess { position: absolute; left: 24px; right: 24px; top: 22px; height: 92px; border-radius: 3px; background: #0b0b0b; box-shadow: inset 0 5px 10px rgba(0,0,0,.95), 0 1px 0 rgba(255,255,255,.35); padding: 8px; }
+.d-brick .pins { position: absolute; left: 24px; right: 76px; bottom: 14px; display: flex; justify-content: space-between; }
+.d-brick .pins button { display: grid; justify-items: center; gap: 3px; font: 500 7.5px var(--mono); color: rgba(30,28,26,.6); text-shadow: 0 1px 0 rgba(255,255,255,.3); }
+.d-brick .pins i { width: 4px; height: 4px; border-radius: 50%; background: #5a2620; }
+.d-brick .pins button.sel i { background: #ff3b24; box-shadow: 0 0 6px #ff3b24; }
+.d-brick .pins b { width: 17px; height: 17px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #f6f7f8, #a7acb1 65%, #6d7277); box-shadow: 0 1px 2px rgba(0,0,0,.45); }
+.d-brick .pins button:active b { transform: scale(.92); }
+.d-brick .key { position: absolute; right: 22px; bottom: 14px; display: grid; justify-items: center; gap: 3px; font: 500 7px var(--mono); letter-spacing: .14em; color: rgba(30,28,26,.6); }
+.d-brick .key b { width: 30px; height: 30px; border-radius: 4px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.12) 0 1px, transparent 1px 3px), linear-gradient(#d9dcdf, #8e9398); box-shadow: 0 2px 3px rgba(0,0,0,.4), inset 0 0 0 1px rgba(0,0,0,.15); }
+.d-brick .key:active b { transform: translateY(1px); }
+.d-brick .mush { position: absolute; left: 50%; top: 0; width: 112px; height: 64px; margin-left: -56px; }
+.d-brick .mush::before { content: ""; position: absolute; left: 26px; right: 26px; top: 30px; bottom: 0; border-radius: 0 0 30px 30px / 0 0 8px 8px; background: linear-gradient(90deg, #4f5459, #cfd3d6 35%, #8d9297 60%, #484c51); }
+.d-brick .mush i { position: absolute; left: 0; right: 0; top: 4px; height: 38px; transition: transform .07s; }
+.d-brick .mush i::before { content: ""; position: absolute; left: 0; right: 0; top: 12px; bottom: 0; border-radius: 0 0 56px 56px / 0 0 12px 12px; background: linear-gradient(90deg, #5d6267, #eef0f2 34%, #a6abb0 62%, #53585d); }
+.d-brick .mush i::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 26px; border-radius: 50%; background: repeating-radial-gradient(circle, rgba(0,0,0,.04) 0 1px, transparent 1px 3px), radial-gradient(circle at 45% 40%, #ffffff, #c4c8cc 60%, #8f9499); }
+.d-brick .mush:active i { transform: translateY(6px); }
+.d-brick[data-state="running"] .mush i::after { box-shadow: 0 0 0 2px rgba(255,59,36,.6), 0 0 14px rgba(255,59,36,.55); }
+.d-brick .shadow { width: 400px; height: 70px; bottom: -32px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .d-puck .rot, .d-twist .strip, .d-walnut .knob .cap i { transition: none; }
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">tik-tik-tik · hardware concepts · rev A</div>
+    <h1>Ten ways to put the timer <span>on your desk</span></h1>
+    <p class="lede">Each concept is a small device you can carry to work and set on the desk. All of them use the app's face: a 5×7 dot-matrix clock, a row of dots that empties as time passes, and the same seven presets (5, 10, 15, 30, 45, 50, 60 min). They all run. Press a device's start control, pick a preset, or reset it.</p>
+  </header>
+
+  <div class="bar" role="toolbar" aria-label="Demo controls">
+    <span>demo speed</span>
+    <span class="seg" id="speed">
+      <button type="button" data-speed="1" aria-pressed="true">1×</button>
+      <button type="button" data-speed="60" aria-pressed="false">60×</button>
+      <button type="button" data-speed="600" aria-pressed="false">600×</button>
+    </span>
+    <span>sound</span>
+    <span class="seg" id="sound">
+      <button type="button" data-sound="1" aria-pressed="true">on</button>
+      <button type="button" data-sound="0" aria-pressed="false">off</button>
+    </span>
+    <span>presets locked while running: reset first, like the app</span>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <footer>These are drawn in CSS and canvas, not photos. Dimensions, weights and battery figures are design targets, not measurements. The timer logic matches the TimerModel in the macOS app.</footer>
+</div>
+
+<script>
+const PRESETS = [5, 10, 15, 30, 45, 50, 60];
+const FONT = {
+  "0": ["01110","10001","10011","10101","11001","10001","01110"],
+  "1": ["00100","01100","00100","00100","00100","00100","01110"],
+  "2": ["01110","10001","00001","00010","00100","01000","11111"],
+  "3": ["11111","00010","00100","00010","00001","10001","01110"],
+  "4": ["00010","00110","01010","10010","11111","00010","00010"],
+  "5": ["11111","10000","11110","00001","00001","10001","01110"],
+  "6": ["00110","01000","10000","11110","10001","10001","01110"],
+  "7": ["11111","00001","00010","00100","01000","01000","01000"],
+  "8": ["01110","10001","10001","01110","10001","10001","01110"],
+  "9": ["01110","10001","10001","01111","00001","00010","01100"],
+  ":": ["0","0","1","0","1","0","0"],
+};
+const pad2 = n => String(n).padStart(2, "0");
+const ps = f => PRESETS.map((m, i) => f(m, i, pad2(m))).join("");
+const angle = i => (i * 360 / 7).toFixed(3) + "deg";
+
+const DEVICES = [
+  {
+    id: "cube", name: "Cube", st: "linear-gradient(180deg,#cfd3d7,#aeb3b8)",
+    pitch: "A 6 cm aluminium cube. The screen faces you, the big button is on top, and the presets step with the two keys on the side.",
+    disp: { on: "#f4f6f8", off: "rgba(255,255,255,.07)", glow: "rgba(255,255,255,.6)", blur: .9, dim: "#6d737a", pOn: "#c3c9cf", pOff: "rgba(255,255,255,.08)", n: 20, pad: .06 },
+    init: { min: 15, state: "running", rem: 15 * 60 - 47 },
+    html: `<div class="shadow"></div><div class="cube">
+      <div class="f front"><div class="glass"><canvas></canvas></div>
+        <div class="presets">${ps((m, i, t) => `<span data-min="${m}">${t}</span>`)}</div>
+        <div class="brand">TIK·TIK·TIK</div></div>
+      <div class="f top"><button class="btn-main" data-act="toggle" aria-label="Start or pause"></button><button class="pin" data-act="reset" aria-label="Reset"></button></div>
+      <div class="f side"><button class="minus" data-act="prev" aria-label="Previous preset">−</button><button class="plus" data-act="next" aria-label="Next preset">+</button></div>
+    </div>`,
+    specs: [["Size", "60 × 60 × 60 mm"], ["Weight", "190 g"], ["Body", "Bead-blasted aluminium"], ["Display", "White LED matrix behind smoked glass"], ["Power", "USB-C, 600 mAh, ~2 weeks"], ["Carry", "Fits a jacket pocket; felt sleeve"]],
+    how: "Top button starts and pauses. The side − and + keys pick a preset. The pinhole on top resets.",
+  },
+  {
+    id: "puck", name: "Puck", st: "repeating-linear-gradient(91deg,rgba(90,50,20,.09) 0 3px,transparent 3px 11px),linear-gradient(180deg,#c99f6c,#b0835a)",
+    pitch: "A round puck with a knurled ring. Turn the ring to pick the time, tap the glass to start. Progress runs as a ring of dots around the clock.",
+    disp: { on: "#ffffff", off: "rgba(255,255,255,.06)", glow: "rgba(255,255,255,.5)", blur: .8, dim: "#66666b", layout: "ring", n: 30, pOn: "#ff6a2b", pOff: "rgba(255,255,255,.08)", pad: .07 },
+    init: { min: 30, state: "running", rem: 30 * 60 - 388 },
+    html: `<div class="shadow"></div><div class="edge"></div><div class="ring"></div>
+      <button class="hit prev" data-act="prev" aria-label="Turn ring left"></button><button class="hit next" data-act="next" aria-label="Turn ring right"></button>
+      <div class="band"></div><div class="rot">${ps((m, i, t) => `<span data-min="${m}" style="--a:${angle(i)}">${t}</span>`)}</div>
+      <div class="marker"></div>
+      <button class="face" data-act="toggle" aria-label="Start or pause"><canvas></canvas></button>
+      <button class="pin" data-act="reset" aria-label="Reset"></button>`,
+    specs: [["Size", "Ø 90 × 24 mm"], ["Weight", "140 g"], ["Body", "Soft-touch polycarbonate, steel ring"], ["Display", "Round LED matrix, 1.3 in"], ["Power", "Qi wireless, 500 mAh"], ["Carry", "Slides into a laptop sleeve"]],
+    how: "Click the left or right half of the ring to turn it. Tap the glass to start or pause. The slot on the front edge resets.",
+  },
+  {
+    id: "wedge", name: "Wedge", st: "linear-gradient(180deg,#9aa3a9,#7f878d)",
+    pitch: "A low wedge that tilts the screen toward you. One key per preset, a big orange start key, and nothing hidden in menus.",
+    disp: { on: "#f2f2ee", off: "rgba(255,255,255,.06)", glow: "rgba(255,255,255,.35)", blur: .6, dim: "#77736c", pOn: "#ff5a1f", pOff: "rgba(255,255,255,.1)", n: 24, shape: "square", dot: .82, pad: .06 },
+    init: { min: 45, state: "idle" },
+    html: `<div class="shadow"></div><div class="lip"></div><div class="plate">
+        <div class="lcd"><canvas></canvas></div>
+        <button class="go" data-act="toggle" aria-label="Start or pause">START</button>
+        <div class="keys">${ps((m, i, t) => `<button data-act="preset" data-min="${m}" aria-label="${m} minutes"><i></i><b></b>${t}</button>`)}<button class="rst" data-act="reset" aria-label="Reset"><i style="visibility:hidden"></i><b></b>RST</button></div>
+        <div class="silk"><span>TT-03</span><span>tik-tik-tik</span></div>
+      </div>
+      <span class="screw" style="left:8px;top:8px"></span><span class="screw" style="right:8px;top:8px"></span>`,
+    specs: [["Size", "140 × 90 × 38 mm"], ["Weight", "160 g"], ["Body", "Light grey ABS, orange start key"], ["Display", "2.4 in OLED, square pixels"], ["Power", "2 × AAA, ~3 months"], ["Carry", "Flat back, lanyard hole"]],
+    how: "Press a number key to choose the time. The orange key starts and pauses. RST resets.",
+  },
+  {
+    id: "slate", name: "Slate", st: "radial-gradient(120% 90% at 50% 20%,#3d5c4f,#243a31)",
+    pitch: "Credit-card size, 6 mm thin, with an e-ink screen and a fold-out stand. The screen only redraws once a second, so the battery lasts months.",
+    disp: { eink: true, bg: "#d8d7cf", on: "#1d1d1b", off: "rgba(0,0,0,.045)", dim: "#86857e", pOn: "#1d1d1b", pOff: "rgba(0,0,0,.08)", n: 20, shape: "square", dot: .86, pad: .04 },
+    init: { min: 10, state: "paused", rem: 437 },
+    html: `<div class="shadow"></div><div class="stand"></div><div class="card2">
+        <div class="tabs"><button data-act="next" aria-label="Next preset">set</button><button data-act="toggle" aria-label="Start or pause">go</button><button data-act="reset" aria-label="Reset">rst</button></div>
+        <div class="ink"><div class="row1"><span data-label="state">ready</span><span data-label="min">15 min</span></div><canvas></canvas>
+          <div class="row3">${ps((m, i, t) => `<span data-min="${m}">${t}</span>`)}</div></div>
+        <div class="foot"><span>tik-tik-tik</span><span>e-ink 2.1 in</span></div>
+      </div>`,
+    specs: [["Size", "86 × 54 × 6 mm"], ["Weight", "45 g"], ["Body", "Glass-fibre shell, steel kickstand"], ["Display", "2.1 in e-ink, redraws per second"], ["Power", "200 mAh, ~2 months"], ["Carry", "Fits a wallet card slot"]],
+    how: "The three tabs on the top edge are SET (next preset), GO (start or pause) and RST. The screen flashes when it changes mode, like real e-ink.",
+  },
+  {
+    id: "walnut", name: "Walnut", st: "linear-gradient(180deg,#d5ccc0,#b9ad9f)",
+    pitch: "An oiled walnut block with a smoked window. When it's off you see dark glass; when it runs, amber dots light up behind it. A brass knob picks the time.",
+    disp: { on: "#ffb24a", off: "rgba(255,160,60,.045)", glow: "rgba(255,140,30,.85)", blur: 1.4, dim: "#7d5322", pOn: "#ffb24a", pOff: "rgba(255,160,60,.07)", n: 24, pad: .04 },
+    init: { min: 50, state: "running", rem: 50 * 60 - 1306 },
+    html: `<div class="shadow"></div><div class="lid"></div>
+      <button class="knob" data-act="next" aria-label="Turn knob to next preset"><span class="cyl"></span><span class="cap"><i></i></span></button>
+      <button class="push" data-act="toggle" aria-label="Start or pause"><span class="cyl"></span><span class="cap"></span></button>
+      <span class="led"></span>
+      <div class="block"><div class="window"><div class="cv"><canvas></canvas></div>
+        <div class="scale">${ps((m, i, t) => `<span data-min="${m}">${t}</span>`)}</div></div>
+        <div class="plate">N° 05 · TIK-TIK-TIK</div>
+        <button class="pin" data-act="reset" aria-label="Reset">reset</button></div>`,
+    specs: [["Size", "120 × 70 × 60 mm"], ["Weight", "320 g"], ["Body", "Oiled walnut, smoked acrylic, brass"], ["Display", "Amber LEDs, invisible when off"], ["Power", "USB-C, 1200 mAh"], ["Carry", "Stays on the desk; cork base"]],
+    how: "Click the brass knob to turn it to the next preset. The small brass button starts and pauses. The brass dot on the front resets.",
+  },
+  {
+    id: "clear", name: "Clear", st: "radial-gradient(100% 80% at 50% 10%,#2a3036,#15181b)",
+    pitch: "A see-through case over the bare board: an ESP32, a small OLED and four tactile switches. Open firmware, for people who want to change it.",
+    disp: { on: "#cdf3ff", off: "rgba(120,200,255,.06)", glow: "rgba(120,210,255,.55)", blur: .6, dim: "#4c6a74", n: 16, shape: "square", dot: .9, pad: .04 },
+    init: { min: 5, state: "idle" },
+    html: `<div class="shadow"></div><div class="depth"></div><div class="pcb">
+        <svg class="tr" viewBox="0 0 288 174" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#b08a3e" stroke-width="1.1" opacity=".55">
+          <path d="M176 40 H206 V48"/><path d="M176 52 H198 V70 H206"/><path d="M176 64 H190 V96 H230 V78"/>
+          <path d="M40 150 V128 H120 V110"/><path d="M84 150 V134 H140 V112"/><path d="M128 150 V140 H160 V112"/><path d="M172 150 V120 H236 V78"/>
+          <path d="M230 30 V12 H280"/><path d="M244 30 V18 H280"/><path d="M258 78 V110 H280"/><path d="M12 20 H16"/><path d="M200 140 H270 V100"/>
+        </g><g fill="#b08a3e" opacity=".7"><circle cx="206" cy="48" r="2"/><circle cx="206" cy="70" r="2"/><circle cx="230" cy="78" r="2"/><circle cx="236" cy="78" r="2"/><circle cx="270" cy="100" r="2"/></g>
+        <text x="200" y="164" fill="#d9d9d9" font-family="IBM Plex Mono, monospace" font-size="6" letter-spacing="1" opacity=".7">TTT rev B</text></svg>
+        <div class="oled"><div class="scr"><canvas></canvas></div></div>
+        <div class="mcu"></div><span class="led"></span>
+        <div class="btns">
+          <button data-act="toggle" style="--cap:#f1f1ee" aria-label="Start or pause"><b></b>START</button>
+          <button data-act="prev" style="--cap:#3b3f44" aria-label="Previous preset"><b></b>SET−</button>
+          <button data-act="next" style="--cap:#3b3f44" aria-label="Next preset"><b></b>SET+</button>
+          <button data-act="reset" style="--cap:#e8c33d" aria-label="Reset"><b></b>RST</button>
+        </div>
+      </div>
+      <span class="usb"></span><div class="case"></div>
+      <span class="screw" style="left:9px;top:9px"></span><span class="screw" style="right:9px;top:9px"></span><span class="screw" style="left:9px;bottom:9px"></span><span class="screw" style="right:9px;bottom:9px"></span>`,
+    specs: [["Size", "95 × 60 × 18 mm"], ["Weight", "85 g"], ["Body", "Clear polycarbonate, black board"], ["Display", "1.3 in OLED, 128 × 64"], ["Power", "USB-C, 400 mAh LiPo"], ["Carry", "Pocketable; open firmware"]],
+    how: "The white switch starts and pauses, SET− and SET+ step the preset, the yellow one resets. The board LED shows green running, amber paused, red time up.",
+  },
+  {
+    id: "dome", name: "Dome", st: "linear-gradient(180deg,#e9dcd7,#d3c3bd)",
+    pitch: "A soft silicone dome that you squeeze to start. The dots glow through the skin, so there's no visible screen until it's on.",
+    disp: { on: "#ff6b3d", off: "rgba(120,60,40,.035)", glow: "rgba(255,90,40,.9)", blur: 2.2, dim: "#d9a491", pOn: "#ff8a5c", pOff: "rgba(120,60,40,.05)", n: 16, pad: .04 },
+    init: { min: 10, state: "running", rem: 381 },
+    html: `<div class="shadow"></div>
+      <button class="shell" data-act="toggle" aria-label="Squeeze to start or pause"><div class="cv"><canvas></canvas></div></button>
+      <div class="base">${ps((m, i, t) => `<button data-act="preset" data-min="${m}" aria-label="${m} minutes"><i></i>${t}</button>`)}<button class="rst" data-act="reset" aria-label="Reset"><i></i>RST</button></div>`,
+    specs: [["Size", "Ø 80 × 55 mm"], ["Weight", "110 g"], ["Body", "Matte silicone over a light diffuser"], ["Display", "Hidden LED grid, glows through"], ["Power", "USB-C, 800 mAh"], ["Carry", "Squishy, drop-proof; pouch"]],
+    how: "Press the dome to start or pause. The dimples around the base pick a preset; the last one resets.",
+  },
+  {
+    id: "bar", name: "Bar", st: "radial-gradient(90% 70% at 50% 100%,#1f2a38,#0e1014)",
+    pitch: "A thin bar that clips magnetically onto the top of your monitor, right where you look. No desk space needed.",
+    disp: { on: "#ffffff", off: "rgba(255,255,255,.06)", glow: "rgba(255,255,255,.5)", blur: .7, dim: "#5d6268", layout: "right", n: 18, progW: 26, pOn: "#c9ced3", pOff: "rgba(255,255,255,.08)", pad: .04 },
+    init: { min: 60, state: "running", rem: 60 * 60 - 589 },
+    html: `<div class="monitor"><div class="screen"></div></div>
+      <div class="unit"><div class="btop">
+        <button data-act="prev" aria-label="Previous preset">◂</button><button class="main" data-act="toggle" aria-label="Start or pause"></button><button data-act="next" aria-label="Next preset">▸</button><button data-act="reset" aria-label="Reset">×</button>
+      </div><div class="bfront"><div class="gl"><canvas></canvas></div></div><div class="clip"></div></div>`,
+    specs: [["Size", "160 × 22 × 22 mm"], ["Weight", "70 g"], ["Body", "Anodised aluminium, magnetic clip"], ["Display", "LED strip, time plus progress"], ["Power", "USB-C from the monitor, or 300 mAh"], ["Carry", "Clips on bezels 3 to 25 mm thick"]],
+    how: "Keys on top: ◂ ▸ step the preset, the middle key starts and pauses, × resets.",
+  },
+  {
+    id: "twist", name: "Twist", st: "linear-gradient(180deg,#d8c270,#bfa652)",
+    pitch: "A cylinder the size of a large espresso cup. Twist the crown to set the time, press it to start, like a kitchen timer for the office.",
+    disp: { on: "#e9f1ff", off: "rgba(200,220,255,.06)", glow: "rgba(160,200,255,.6)", blur: .8, dim: "#56627a", pOn: "#9fd0ff", pOff: "rgba(200,220,255,.08)", n: 18, pad: .04 },
+    init: { min: 30, state: "idle" },
+    html: `<div class="shadow"></div>
+      <button class="crown" data-act="next" aria-label="Twist crown to next preset"><div class="drum"><div class="strip">${ps((m, i, t) => `<span data-min="${m}">${t}</span>`)}</div></div></button>
+      <button class="cap" data-act="toggle" aria-label="Press crown to start or pause"></button>
+      <div class="body"><div class="win"><canvas></canvas></div><button class="foot" data-act="reset" aria-label="Reset">reset</button></div>`,
+    specs: [["Size", "Ø 56 × 90 mm"], ["Weight", "160 g"], ["Body", "Anodised aluminium, steel crown"], ["Display", "Curved LED matrix behind glass"], ["Power", "USB-C, 700 mAh"], ["Carry", "Fits a bag's bottle pocket"]],
+    how: "Click the crown band to twist it to the next preset. Press the top of the crown to start or pause. The ring on the body resets.",
+  },
+  {
+    id: "brick", name: "Brick", st: "linear-gradient(180deg,#76787b,#57595c)",
+    pitch: "Cast concrete with one big steel button. Heavy enough to be a paperweight, and you can hit the button without looking.",
+    disp: { on: "#ff3b24", off: "rgba(255,60,40,.07)", glow: "rgba(255,40,20,.85)", blur: 1.4, dim: "#7a2a20", n: 20, pad: .05 },
+    init: { min: 5, state: "done", rem: 0 },
+    html: `<div class="shadow"></div><div class="lid"></div>
+      <button class="mush" data-act="toggle" aria-label="Start or pause"><i></i></button>
+      <div class="block"><div class="recess"><canvas></canvas></div>
+        <div class="pins">${ps((m, i, t) => `<button data-act="preset" data-min="${m}" aria-label="${m} minutes"><i></i><b></b>${t}</button>`)}</div>
+        <button class="key" data-act="reset" aria-label="Reset"><b></b>RST</button></div>`,
+    specs: [["Size", "100 × 60 × 50 mm"], ["Weight", "480 g"], ["Body", "Cast concrete, stainless steel"], ["Display", "Red LED matrix in a recess"], ["Power", "USB-C, 1000 mAh"], ["Carry", "Not for pockets; desk anchor"]],
+    how: "Hit the steel button to start, pause, or dismiss the alarm. The steel pins choose a preset; RST resets. It starts in the time-up state.",
+  },
+];
+
+/* ---------- build ---------- */
+function noise(size, a) {
+  try {
+    const c = document.createElement("canvas"); c.width = c.height = size;
+    const x = c.getContext("2d"), img = x.createImageData(size, size);
+    for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() * 255 | 0; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = Math.random() * a * 255 | 0; }
+    x.putImageData(img, 0, 0); return `url(${c.toDataURL()})`;
+  } catch (e) { return "none"; }
+}
+document.documentElement.style.setProperty("--noise", noise(140, .32));
+
+const grid = document.getElementById("grid");
+grid.innerHTML = DEVICES.map((d, i) => `<article class="card">
+  <div class="stage" style="--st:${d.st}"><span class="chip" data-chip>idle</span><div class="dev d-${d.id}" data-dev="${i}">${d.html}</div></div>
+  <div class="meta"><header><span class="no">${pad2(i + 1)}</span><h2>${d.name}</h2></header>
+    <p>${d.pitch}</p>
+    <dl>${d.specs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+    <p class="how"><b>Try it</b>${d.how}</p></div>
+</article>`).join("");
+
+/* ---------- timers ---------- */
+let SPEED = 1, SOUND = true, AC = null;
+const units = [];
+const STATE_LABEL = { idle: "ready", running: "running", paused: "paused", done: "time up" };
+
+document.querySelectorAll("[data-dev]").forEach(root => {
+  const def = DEVICES[+root.dataset.dev];
+  const init = def.init || {};
+  const u = { root, def, disp: def.disp, canvas: root.querySelector("canvas"), chip: root.parentElement.querySelector("[data-chip]"),
+    min: init.min || 15, state: init.state || "idle" };
+  u.rem = init.rem != null ? init.rem : u.min * 60;
+  root.addEventListener("click", e => {
+    const b = e.target.closest("[data-act]");
+    if (!b || !root.contains(b)) return;
+    act(u, b.dataset.act, b.dataset.min);
+  });
+  units.push(u); sync(u);
+});
+
+function act(u, a, m) {
+  ensureAudio();
+  if (a === "toggle") {
+    if (u.state === "running") u.state = "paused";
+    else if (u.state === "done") { u.state = "idle"; u.rem = u.min * 60; }
+    else u.state = "running";
+  } else if (a === "reset") {
+    u.state = "idle"; u.rem = u.min * 60;
+  } else {
+    if (u.state === "running" || u.state === "paused") { flash(u); return; }
+    let i = PRESETS.indexOf(u.min);
+    if (a === "next") i = (i + 1) % 7; else if (a === "prev") i = (i + 6) % 7; else i = PRESETS.indexOf(+m);
+    u.min = PRESETS[i]; u.rem = u.min * 60; u.state = "idle";
+  }
+  sync(u);
+}
+function flash(u) {
+  u.root.classList.remove("flash"); void u.root.offsetWidth; u.root.classList.add("flash");
+  clearTimeout(u.ft); u.ft = setTimeout(() => u.root.classList.remove("flash"), 1000);
+}
+function sync(u) {
+  const r = u.root;
+  r.dataset.state = u.state;
+  r.style.setProperty("--idx", PRESETS.indexOf(u.min));
+  r.querySelectorAll("[data-min]").forEach(el => el.classList.toggle("sel", +el.dataset.min === u.min));
+  if (u.chip) { u.chip.textContent = STATE_LABEL[u.state] + " · " + u.min + " min"; u.chip.dataset.s = u.state; }
+  const st = r.querySelector('[data-label="state"]'), mn = r.querySelector('[data-label="min"]');
+  if (st) st.textContent = (u.state === "running" ? "▶ " : u.state === "paused" ? "❚❚ " : u.state === "done" ? "■ " : "") + STATE_LABEL[u.state];
+  if (mn) mn.textContent = u.min + " min";
+}
+const fmt = rem => { const s = Math.max(0, Math.ceil(rem - 1e-9)); return pad2(Math.floor(s / 60)) + ":" + pad2(s % 60); };
+
+function draw(u, t) {
+  const o = u.disp, c = u.canvas; if (!c) return;
+  const w = c.clientWidth, h = c.clientHeight; if (!w || !h) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), W = Math.round(w * dpr), H = Math.round(h * dpr);
+  if (c.width !== W || c.height !== H) { c.width = W; c.height = H; u.last = ""; }
+  const txt = fmt(u.rem), total = u.min * 60, frac = total ? u.rem / total : 1;
+  let colon = u.state !== "running" || (t % 1000) < 500, alpha = 1, inv = false;
+  if (u.state === "done") alpha = .25 + .75 * (.5 + .5 * Math.cos(t * 2 * Math.PI / 1200));
+  if (o.eink) {
+    colon = true; alpha = 1;
+    const major = u.state + "|" + u.min;
+    if (u.major !== major) { if (u.major !== undefined) u.flashUntil = t + 180; u.major = major; }
+    inv = t < (u.flashUntil || 0) || (u.state === "done" && Math.floor(t / 700) % 2 === 1);
+    const key = txt + major + inv + W + H;
+    if (key === u.last) return; u.last = key;
+  }
+  const ctx = u.ctx || (u.ctx = c.getContext("2d"));
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+  if (o.bg || inv) { ctx.fillStyle = inv ? o.on : o.bg; ctx.fillRect(0, 0, w, h); }
+  const dd = o.dot || .78, cg = .625, psz = o.ps || .5, n = o.n || 20, lay = o.layout || "below";
+  const glyphs = [...txt].map(ch => FONT[ch]);
+  let cols = 0; for (const g of glyphs) cols += g[0].length;
+  const tw = cols + (glyphs.length - 1) * cg - (1 - dd), th = 7 - (1 - dd);
+  let cw, chh;
+  if (lay === "below") { cw = tw; chh = th + 2.2 + psz; }
+  else if (lay === "right") { cw = tw + 2 + (o.progW || 20); chh = th; }
+  else { const R = tw / 2 + 1.9; cw = chh = 2 * R + psz; }
+  const pad = o.pad ?? .1;
+  const s = Math.min(w * (1 - 2 * pad) / cw, h * (1 - 2 * pad) / chh);
+  const ox = (w - cw * s) / 2, oy = (h - chh * s) / 2;
+  let tx = ox, ty = oy;
+  if (lay === "ring") { tx = w / 2 - tw * s / 2; ty = h / 2 - th * s / 2; }
+  const on = new Path2D(), off = new Path2D(), pon = new Path2D(), poff = new Path2D();
+  const sq = o.shape === "square";
+  const add = (p, x, y, z) => { if (sq) p.rect(x, y, z, z); else { const r = z / 2; p.moveTo(x + z, y + r); p.arc(x + r, y + r, r, 0, Math.PI * 2); } };
+  let x = tx;
+  glyphs.forEach((g, gi) => {
+    const ch = txt[gi];
+    for (let r = 0; r < 7; r++) for (let k = 0; k < g[r].length; k++) {
+      const bit = g[r][k] === "1" && (ch !== ":" || colon);
+      add(bit ? on : off, x + k * s, ty + r * s, dd * s);
+    }
+    x += (g[0].length + cg) * s;
+  });
+  const lit = Math.ceil(frac * n - 1e-6), pd = psz * s;
+  for (let i = 0; i < n; i++) {
+    let px, py;
+    if (lay === "below") { px = ox + i * (cw * s - pd) / (n - 1); py = oy + (th + 2.2) * s; }
+    else if (lay === "right") { const x0 = ox + (tw + 2) * s, wd = (o.progW || 20) * s; px = x0 + i * (wd - pd) / (n - 1); py = oy + th * s / 2 - pd / 2; }
+    else { const R = (cw / 2 - psz / 2) * s, a = -Math.PI / 2 + i * 2 * Math.PI / n; px = w / 2 + R * Math.cos(a) - pd / 2; py = h / 2 + R * Math.sin(a) - pd / 2; }
+    add(i < lit ? pon : poff, px, py, pd);
+  }
+  if (!inv) { ctx.fillStyle = o.off; ctx.fill(off); ctx.fillStyle = o.pOff || o.off; ctx.fill(poff); }
+  ctx.save(); ctx.globalAlpha = alpha;
+  const paused = u.state === "paused";
+  if (o.glow && !paused && !inv) { ctx.shadowColor = o.glow; ctx.shadowBlur = (o.blur || 1) * s * dpr; }
+  ctx.fillStyle = inv ? o.bg : paused ? o.dim : o.on; ctx.fill(on);
+  ctx.fillStyle = inv ? o.bg : paused ? o.dim : (o.pOn || o.on); ctx.fill(pon);
+  ctx.restore();
+}
+
+/* ---------- sound: a soft two-note bell, played when a timer hits zero ---------- */
+function ensureAudio() {
+  try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch (e) { AC = null; }
+}
+function bell(t0, f) {
+  [[1, .22], [2.76, .07], [5.4, .025]].forEach(([m, a]) => {
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = "sine"; o.frequency.value = f * m;
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(a, t0 + .01); g.gain.exponentialRampToValueAtTime(.0001, t0 + 1.8 / m ** .3);
+    o.connect(g).connect(AC.destination); o.start(t0); o.stop(t0 + 2);
+  });
+}
+function chime() {
+  if (!SOUND || !AC || AC.state !== "running") return;
+  const t = AC.currentTime + .02;
+  [[0, 1318.5], [.22, 987.8], [1.1, 1318.5], [1.32, 987.8]].forEach(([d, f]) => bell(t + d, f));
+}
+
+/* ---------- loop ---------- */
+let prev = performance.now();
+function frame(t) {
+  const dt = Math.max(0, (t - prev) / 1000); prev = t;
+  for (const u of units) {
+    if (u.state === "running") {
+      u.rem -= dt * SPEED;
+      if (u.rem <= 0) { u.rem = 0; u.state = "done"; sync(u); chime(); }
+    }
+    draw(u, t);
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------- toolbar ---------- */
+function seg(id, attr, apply) {
+  const el = document.getElementById(id);
+  el.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    el.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    apply(b.dataset[attr]);
+  });
+}
+seg("speed", "speed", v => { SPEED = +v; });
+seg("sound", "sound", v => { SOUND = v === "1"; if (SOUND) ensureAudio(); });
+</script>
