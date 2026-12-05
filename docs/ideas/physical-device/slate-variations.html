@@ -1,0 +1,552 @@
+<title>Slate Variations</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout: the same hardware catalog as the first page. Each Slate variation is a studio shot above a short spec sheet. */
+:root {
+  --bg: #e9ebec;
+  --card: #f6f7f7;
+  --fg: #16181a;
+  --muted: #5d646b;
+  --line: #d2d6d9;
+  --accent: #b8402c;
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #0f1113; --card: #171a1d; --fg: #e8ebed; --muted: #959ca4; --line: #272b30; --accent: #ff8a6b; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #0f1113; --card: #171a1d; --fg: #e8ebed; --muted: #959ca4; --line: #272b30; --accent: #ff8a6b; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 14px/1.55 var(--display); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 40px 72px; }
+header.top { display: grid; gap: 14px; margin-bottom: 26px; }
+.eyebrow { font: 500 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 0; font-size: clamp(34px, 6vw, 64px); line-height: .95; font-weight: 800; font-variation-settings: "wdth" 125; letter-spacing: -.02em; text-wrap: balance; }
+h1 span { color: var(--accent); }
+.lede { margin: 0; max-width: 64ch; color: var(--muted); font-size: 15px; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; padding-block: 12px; margin-bottom: 26px; background: var(--bg); border-bottom: 1px solid var(--line); font: 12px var(--mono); color: var(--muted); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+.seg button { font: 500 12px var(--mono); padding: 5px 11px; border: 0; background: var(--card); color: var(--fg); cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 470px), 1fr)); gap: 22px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; min-width: 0; }
+.meta { padding: 18px 20px 20px; display: grid; gap: 10px; }
+.meta header { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.meta .no { font: 500 12px var(--mono); color: var(--muted); }
+.meta h2 { margin: 0; font-size: 22px; font-weight: 750; font-variation-settings: "wdth" 115; letter-spacing: -.01em; }
+.meta .diff { font: 500 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.meta p { margin: 0; color: var(--muted); max-width: 62ch; }
+.meta dl { margin: 4px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; border-top: 1px solid var(--line); padding-top: 12px; }
+.meta dl div { min-width: 0; }
+.meta dt { font: 500 10px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.meta dd { margin: 2px 0 0; font-size: 13px; line-height: 1.4; }
+.meta .how { font-size: 13px; color: var(--fg); border-top: 1px solid var(--line); padding-top: 10px; }
+.meta .how b { font: 500 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-right: 6px; }
+@media (max-width: 420px) { .meta dl { grid-template-columns: 1fr; } }
+footer { margin-top: 36px; color: var(--muted); font: 12px var(--mono); max-width: 80ch; }
+footer a { color: var(--accent); }
+
+/* ---------- stages: fixed "photo" backdrops ---------- */
+.stage { position: relative; height: 380px; display: grid; place-items: center; overflow: hidden; background: var(--st); perspective: 1100px; isolation: isolate; border-bottom: 1px solid var(--line); }
+.stage::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(110% 70% at 50% 15%, rgba(255,255,255,.2), transparent 62%), linear-gradient(180deg, transparent 58%, rgba(0,0,0,.14)); }
+.chip, .turn { position: absolute; top: 12px; font: 500 10px var(--mono); letter-spacing: .12em; text-transform: uppercase; padding: 4px 8px; border-radius: 20px; background: rgba(0,0,0,.3); color: #fff; backdrop-filter: blur(4px); z-index: 5; }
+.chip { left: 14px; }
+.chip[data-s="running"]::before { content: "● "; color: #7dffb0; }
+.chip[data-s="done"]::before { content: "● "; color: #ff8a65; }
+.turn { right: 14px; border: 0; cursor: pointer; }
+.turn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+.dev { position: relative; flex: none; --paper: #d8d7cf; --inkc: #1d1d1b; --body: linear-gradient(160deg, #f7f6f2, #e3e1db); --tab: linear-gradient(#d9d6cf, #c3c0b8); --tablabel: #8a877f; --footc: #9d9a92; }
+.dev button { font: inherit; color: inherit; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.dev button:focus-visible { outline: 2px solid #ff7a3d; outline-offset: 3px; }
+.dev canvas { display: block; width: 100%; height: 100%; min-height: 0; }
+.shadow { position: absolute; left: 50%; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.5), rgba(0,0,0,0)); pointer-events: none; z-index: -2; }
+.flash [data-act="reset"] { animation: rstblink .32s steps(1) 3; }
+@keyframes rstblink { 50% { filter: brightness(1.6) drop-shadow(0 0 5px #fff); } }
+
+/* shared Slate parts */
+.dev .slab { position: absolute; inset: 0; border-radius: 16px; background: var(--body); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 0 0 1px rgba(0,0,0,.07), 0 14px 24px -10px rgba(0,0,0,.55); }
+.dev .ink { position: absolute; left: 14px; right: 14px; top: 22px; bottom: 26px; background-color: var(--paper); background-image: var(--noise); border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.1); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 3px; padding: 6px 10px; color: var(--inkc); font: 500 9px/1.3 var(--mono); letter-spacing: .06em; text-align: left; }
+.dev .ink .r1, .dev .ink .r3 { display: flex; justify-content: space-between; align-items: center; gap: 4px; text-transform: uppercase; white-space: nowrap; }
+.dev .ink .r3 span { padding: 1px 3px; }
+.dev .ink .r3 span.sel { background: var(--inkc); color: var(--paper); }
+.dev .tabs { position: absolute; top: -8px; right: 22px; display: flex; gap: 8px; }
+.dev .tabs button { position: relative; width: 38px; height: 28px; font: 500 6.5px var(--mono); letter-spacing: .14em; color: var(--tablabel); text-transform: uppercase; padding-top: 14px; }
+.dev .tabs button::before { content: ""; position: absolute; left: 4px; right: 4px; top: 0; height: 8px; border-radius: 4px 4px 0 0; background: var(--tab); }
+.dev .tabs button:active::before { transform: translateY(2px); }
+.dev .foot { position: absolute; left: 16px; right: 16px; bottom: 8px; display: flex; justify-content: space-between; font: 500 7px var(--mono); letter-spacing: .2em; color: var(--footc); text-transform: uppercase; }
+.dev .stand { position: absolute; z-index: -1; background: linear-gradient(#3a3a38, #151514); border-radius: 3px 3px 6px 6px; }
+
+/* ---------- 01 PORTRAIT ---------- */
+.v-portrait { width: 176px; height: 274px; transform: rotateX(8deg) rotateZ(2deg); }
+.v-portrait .ink { left: 12px; right: 12px; top: 22px; bottom: 26px; }
+.v-portrait .ink .r3 { font-size: 7px; }
+.v-portrait .ink .r3 span { padding: 1px 1.5px; }
+.v-portrait .tabs { right: 12px; gap: 4px; }
+.v-portrait .stand { left: 62px; width: 52px; bottom: -32px; height: 70px; transform: skewX(-5deg); }
+.v-portrait .shadow { width: 260px; height: 50px; bottom: -48px; }
+
+/* ---------- 02 FOLIO ---------- */
+.v-folio { width: 290px; height: 196px; transform: rotateX(12deg); margin-top: -16px; }
+.v-folio .cover { position: absolute; inset: -16px -18px -6px; border-radius: 12px; background-color: #22314e; background-image: var(--noise), linear-gradient(160deg, #2e3f62, #1a2540); z-index: -1; box-shadow: 0 18px 30px -12px rgba(0,0,0,.6); }
+.v-folio .cover::before { content: ""; position: absolute; inset: 6px; border: 1.5px dashed rgba(225,205,165,.55); border-radius: 8px; }
+.v-folio .strap { position: absolute; right: -40px; top: 68px; width: 30px; height: 50px; border-radius: 0 9px 9px 0; background: linear-gradient(90deg, #1a2540, #2e3f62); box-shadow: inset 0 0 0 1px rgba(255,255,255,.05); }
+.v-folio .strap::after { content: ""; position: absolute; right: 7px; top: 19px; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #e9d7a0, #9b7b33); }
+.v-folio .tray { position: absolute; left: -34px; right: -34px; bottom: -36px; height: 44px; clip-path: polygon(5% 0, 95% 0, 100% 100%, 0 100%); background-color: #1c2843; background-image: var(--noise), linear-gradient(#26355a, #141d33); z-index: 2; }
+.v-folio .tray::before { content: ""; position: absolute; left: 7%; right: 7%; top: 7px; border-top: 1.5px dashed rgba(225,205,165,.5); }
+.v-folio .ink { bottom: 18px; }
+.v-folio .shadow { width: 420px; height: 70px; bottom: -70px; }
+
+/* ---------- 03 KEYRING ---------- */
+.v-key { width: 188px; height: 118px; transform: rotateZ(-7deg); margin-top: 20px; --body: linear-gradient(160deg, #ff7f4a, #de521d); --tab: linear-gradient(#e2602c, #c4460f); --tablabel: rgba(255,240,230,.85); --footc: rgba(255,240,230,.75); }
+.v-key .slab { border-radius: 14px; }
+.v-key .ink { left: 10px; right: 10px; top: 18px; bottom: 18px; padding: 4px 7px; font-size: 7px; }
+.v-key .tabs { right: 12px; gap: 2px; }
+.v-key .tabs button { width: 32px; }
+.v-key .foot { bottom: 4px; left: 12px; right: 12px; font-size: 6px; }
+.v-key .hole { position: absolute; left: 9px; top: 7px; width: 9px; height: 9px; border-radius: 50%; background: #3b4a63; box-shadow: inset 0 1px 2px rgba(0,0,0,.6); }
+.v-key .ring { position: absolute; left: -42px; top: -44px; width: 68px; height: 68px; border-radius: 50%; border: 4px solid #c3c8cd; box-shadow: 0 2px 3px rgba(0,0,0,.35), inset 0 1px 1px rgba(0,0,0,.3); }
+.v-key .keyx { position: absolute; left: -96px; top: -84px; width: 86px; height: 22px; transform: rotate(38deg); }
+.v-key .keyx::before { content: ""; position: absolute; right: 0; top: 0; width: 26px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 70% 50%, #3b4a63 0 4px, transparent 4.5px), linear-gradient(160deg, #e9cf86, #a8822f); }
+.v-key .keyx::after { content: ""; position: absolute; left: 0; top: 7px; width: 64px; height: 8px; background: linear-gradient(#e2c578, #a37c2c); clip-path: polygon(0 0, 100% 0, 100% 100%, 22% 100%, 18% 160%, 12% 100%, 6% 160%, 0 100%); }
+.v-key .scale { position: absolute; left: 0; right: 0; bottom: -46px; border-top: 1px solid rgba(255,255,255,.55); text-align: center; font: 500 9px var(--mono); letter-spacing: .1em; color: rgba(255,255,255,.75); padding-top: 4px; }
+.v-key .scale::before, .v-key .scale::after { content: ""; position: absolute; top: -4px; width: 1px; height: 7px; background: rgba(255,255,255,.55); }
+.v-key .scale::before { left: 0; } .v-key .scale::after { right: 0; }
+.v-key .shadow { width: 260px; height: 50px; bottom: -30px; }
+
+/* ---------- 04 STRIP ---------- */
+.v-strip { width: min(392px, calc(100vw - 72px)); height: 92px; transform: rotateX(14deg); margin-top: 40px; }
+.v-strip .slab { border-radius: 10px; }
+.v-strip .ink { left: 12px; right: 12px; top: 14px; bottom: 22px; grid-template-rows: minmax(0, 1fr); padding: 4px 10px; }
+.v-strip .tabs { right: 18px; }
+.v-strip .ruler { position: absolute; left: 12px; right: 12px; bottom: 5px; height: 10px; background: repeating-linear-gradient(90deg, #a19e96 0 1px, transparent 1px 3.6px) left bottom / 100% 4px no-repeat, repeating-linear-gradient(90deg, #8f8c84 0 1px, transparent 1px 36px) left bottom / 100% 9px no-repeat; }
+.v-strip .feet { position: absolute; left: 30px; right: 30px; bottom: -14px; height: 16px; display: flex; justify-content: space-between; z-index: -1; }
+.v-strip .feet i { width: 40px; height: 16px; border-radius: 0 0 6px 6px; background: linear-gradient(#3a3a38, #151514); }
+.v-strip .mon { position: absolute; left: 50%; top: -150px; width: 70px; height: 150px; margin-left: -35px; background: linear-gradient(90deg, #a8adb2, #d9dde0 45%, #9da2a7); z-index: -3; border-radius: 4px 4px 0 0; }
+.v-strip .shadow { width: 460px; height: 50px; bottom: -36px; }
+
+/* ---------- 05 TENT ---------- */
+.v-tent { width: 240px; height: 150px; margin-top: 40px; transform-style: preserve-3d; transform: rotateX(-14deg) rotateY(-30deg); transition: transform .9s cubic-bezier(.45,0,.2,1); }
+.v-tent.turned { transform: rotateX(-14deg) rotateY(150deg); }
+.v-tent .face { position: absolute; inset: 0; transform-origin: 50% 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 10px 10px 3px 3px; background: var(--body); box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 0 0 1px rgba(0,0,0,.07); }
+.v-tent .fa { transform: translateZ(51px) rotateX(20deg); }
+.v-tent .fb { transform: translateZ(-51px) rotateY(180deg) rotateX(20deg); }
+.v-tent .side { position: absolute; top: 9px; width: 102px; height: 141px; clip-path: polygon(50% 0, 100% 100%, 0 100%); background: linear-gradient(#cfccc5, #a9a59d); }
+.v-tent .sl { left: -51px; transform: rotateY(90deg); }
+.v-tent .sr { left: 189px; transform: rotateY(90deg); }
+.v-tent .ink { left: 12px; right: 12px; top: 12px; bottom: 30px; }
+.v-tent .btnrow { position: absolute; left: 12px; right: 12px; bottom: 7px; display: flex; justify-content: center; gap: 10px; }
+.v-tent .btnrow button { width: 40px; height: 16px; border-radius: 8px; background: var(--tab); font: 500 6.5px/16px var(--mono); letter-spacing: .14em; color: #6f6c65; text-transform: uppercase; box-shadow: 0 1px 0 rgba(0,0,0,.15); }
+.v-tent .btnrow button:active { transform: translateY(1px); }
+.v-tent .back { display: grid; place-content: center; text-align: center; gap: 6px; grid-template-rows: none; }
+.v-tent .back b { font: 800 26px/1 var(--display); font-variation-settings: "wdth" 120; letter-spacing: .02em; }
+.v-tent .back span { font: 500 10px var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+.v-tent .fb .foot { justify-content: center; }
+.v-tent .shadow { width: 380px; height: 120px; top: 70px; transform: translateX(-50%) rotateX(90deg); }
+.v-tent-shadow { position: absolute; left: 50%; top: 232px; width: 360px; height: 80px; margin-left: -180px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.45), rgba(0,0,0,0)); pointer-events: none; z-index: -1; }
+
+/* ---------- 06 NOIR ---------- */
+.v-noir { width: 300px; height: 200px; transform: rotateX(10deg) rotateZ(3deg); --paper: #222325; --inkc: #dedcd5; --body: repeating-linear-gradient(45deg, rgba(255,255,255,.045) 0 2px, transparent 2px 4px), repeating-linear-gradient(-45deg, rgba(0,0,0,.3) 0 2px, transparent 2px 4px), linear-gradient(160deg, #2a2b2e, #17181a); --tab: linear-gradient(#45464a, #2c2d30); --tablabel: #85868a; --footc: #6d6e72; }
+.v-noir .slab { box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 0 0 1px rgba(0,0,0,.4), 0 14px 24px -10px rgba(0,0,0,.6); }
+.v-noir .ink { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
+.v-noir .stand { left: 120px; width: 60px; bottom: -32px; height: 66px; transform: skewX(-6deg); background: linear-gradient(90deg, #8e9398, #e1e4e6 45%, #9ba0a5); }
+.v-noir .shadow { width: 360px; height: 60px; bottom: -56px; }
+
+/* ---------- 07 SPECTRA ---------- */
+.v-spectra { width: 300px; height: 200px; transform: rotateX(10deg) rotateZ(-2deg); --paper: #e6e3da; --body: linear-gradient(160deg, #fdfdfb, #ebeae6); --tab: linear-gradient(#e2e1dc, #cbc9c3); }
+.v-spectra .tabs button:nth-child(2)::before { background: linear-gradient(#d4473a, #a92f24); }
+.v-spectra .ink .r3 span.sel { background: #b8352a; color: #fff; }
+.v-spectra [data-label="state"] { color: #b8352a; }
+.v-spectra .stand { left: 120px; width: 60px; bottom: -32px; height: 66px; transform: skewX(-6deg); background: linear-gradient(#d4473a, #8f241b); }
+.v-spectra .shadow { width: 360px; height: 60px; bottom: -56px; }
+
+/* ---------- 08 GLIDE ---------- */
+.v-glide { width: 300px; height: 214px; transform: rotateX(10deg) rotateZ(2deg); --body: linear-gradient(160deg, #d0d4d8, #a9aeb3); --footc: #6f747a; }
+.v-glide .ink { top: 14px; bottom: 56px; cursor: pointer; }
+.v-glide .ink:active { filter: brightness(.97); }
+.v-glide .ink .r3 { justify-content: center; opacity: .7; }
+.v-glide .labels { position: absolute; left: 26px; right: 56px; bottom: 37px; height: 10px; }
+.v-glide .labels span { position: absolute; transform: translateX(-50%); font: 500 6.5px var(--mono); color: #5e6369; }
+.v-glide .labels span.sel { color: #16181a; }
+.v-glide .slider { position: absolute; left: 22px; right: 52px; bottom: 14px; height: 22px; border-radius: 11px; background: linear-gradient(#9ca1a6, #b9bdc2); box-shadow: inset 0 2px 3px rgba(0,0,0,.3), 0 1px 0 rgba(255,255,255,.5); }
+.v-glide .slider button { position: absolute; top: 0; width: 26px; height: 22px; transform: translateX(-50%); }
+.v-glide .slider button::after { content: ""; position: absolute; left: 11px; top: 9px; width: 4px; height: 4px; border-radius: 50%; background: #6f747a; }
+.v-glide .thumb { position: absolute; top: 2px; left: calc(13px + var(--idx) * (100% - 26px) / 6); width: 32px; height: 18px; margin-left: -16px; border-radius: 9px; background: linear-gradient(#f4f5f6, #d2d5d8); box-shadow: 0 1px 2px rgba(0,0,0,.35); transition: left .35s cubic-bezier(.3,1.3,.5,1); pointer-events: none; }
+.v-glide .rst { position: absolute; right: 18px; bottom: 14px; width: 24px; height: 22px; border-radius: 11px; background: linear-gradient(#9ca1a6, #b9bdc2); box-shadow: inset 0 2px 3px rgba(0,0,0,.3); font: 500 12px/22px var(--mono); color: #43474c; }
+.v-glide .foot { bottom: 3px; }
+.v-glide .shadow { width: 360px; height: 60px; bottom: -36px; }
+
+/* ---------- 09 DIAL ---------- */
+.v-dial { width: 236px; height: 262px; transform: rotateX(8deg); --body: linear-gradient(160deg, #d6ddd0, #b4bfad); --tab: linear-gradient(#a8b4a1, #8f9c88); --tablabel: #5c6857; --footc: #6e7a69; }
+.v-dial .ink { left: 14px; right: 14px; top: 22px; bottom: 28px; }
+.v-dial .ink .r3 { font-size: 7.5px; }
+.v-dial .ink .r3 span { padding: 1px 2px; }
+.v-dial .stand { left: 90px; width: 56px; bottom: -30px; height: 64px; transform: skewX(-6deg); background: linear-gradient(#7c8a75, #4e5a49); }
+.v-dial .shadow { width: 320px; height: 56px; bottom: -50px; }
+
+/* ---------- 10 OAK ---------- */
+.v-oak { width: 312px; height: 214px; transform: rotateX(10deg) rotateZ(-2deg); --body: radial-gradient(ellipse 120px 8px at 30% 20%, rgba(120,70,20,.18), transparent 70%), radial-gradient(ellipse 160px 7px at 70% 88%, rgba(120,70,20,.16), transparent 70%), repeating-linear-gradient(178deg, rgba(120,75,25,.12) 0 2px, transparent 2px 8px, rgba(255,240,210,.08) 8px 9px, transparent 9px 14px), linear-gradient(160deg, #dcb47f, #b98a52); --tab: linear-gradient(#e9cf86, #a8822f); --tablabel: rgba(60,35,10,.65); --footc: rgba(60,35,10,.6); }
+.v-oak .slab { border-radius: 10px; }
+.v-oak .ink { left: 22px; right: 22px; top: 24px; bottom: 32px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12), 0 0 0 3px rgba(80,50,20,.25); }
+.v-oak .ink .r3 { justify-content: flex-start; gap: 8px; }
+.v-oak .sess { letter-spacing: .25em; }
+.v-oak .stand { left: 124px; width: 64px; bottom: -32px; height: 66px; transform: skewX(-6deg); background: linear-gradient(90deg, #9b7a32, #f0d78f 45%, #a8822f); }
+.v-oak .foot { bottom: 10px; }
+.v-oak .shadow { width: 370px; height: 60px; bottom: -56px; }
+
+@media (prefers-reduced-motion: reduce) { .v-tent, .v-glide .thumb { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">tik-tik-tik · hardware · concept 04, round 2</div>
+    <h1>Slate, <span>ten ways</span></h1>
+    <p class="lede">Ten variations on the e-ink card. Every one keeps the paper-like screen that redraws once a second, the 5×7 dot-matrix time and the app's seven presets. What changes is the shape, the material, the controls and what the screen shows. They all run: use the tabs, keys or slider on each one.</p>
+  </header>
+
+  <div class="bar" role="toolbar" aria-label="Demo controls">
+    <span>demo speed</span>
+    <span class="seg" id="speed">
+      <button type="button" data-speed="1" aria-pressed="true">1×</button>
+      <button type="button" data-speed="60" aria-pressed="false">60×</button>
+      <button type="button" data-speed="600" aria-pressed="false">600×</button>
+    </span>
+    <span>sound</span>
+    <span class="seg" id="sound">
+      <button type="button" data-sound="1" aria-pressed="true">on</button>
+      <button type="button" data-sound="0" aria-pressed="false">off</button>
+    </span>
+    <span>e-ink flashes when it changes mode</span>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <footer>Drawn in CSS and canvas, not photos. Sizes and battery figures are design targets. The original Slate is concept 04 on the hardware page, in the same repo folder (design/hardware.html).</footer>
+</div>
+
+<script>
+const PRESETS = [5, 10, 15, 30, 45, 50, 60];
+const FONT = {
+  "0": ["01110","10001","10011","10101","11001","10001","01110"],
+  "1": ["00100","01100","00100","00100","00100","00100","01110"],
+  "2": ["01110","10001","00001","00010","00100","01000","11111"],
+  "3": ["11111","00010","00100","00010","00001","10001","01110"],
+  "4": ["00010","00110","01010","10010","11111","00010","00010"],
+  "5": ["11111","10000","11110","00001","00001","10001","01110"],
+  "6": ["00110","01000","10000","11110","10001","10001","01110"],
+  "7": ["11111","00001","00010","00100","01000","01000","01000"],
+  "8": ["01110","10001","10001","01110","10001","10001","01110"],
+  "9": ["01110","10001","10001","01111","00001","00010","01100"],
+  ":": ["0","0","1","0","1","0","0"],
+};
+const pad2 = n => String(n).padStart(2, "0");
+const ps = f => PRESETS.map((m, i) => f(m, i, pad2(m))).join("");
+const R1 = `<div class="r1"><span data-label="state">ready</span><span data-label="min">15 min</span></div>`;
+const R3 = `<div class="r3">${ps((m, i, t) => `<span data-min="${m}">${t}</span>`)}</div>`;
+const INK = (r3 = R3) => `<div class="ink">${R1}<canvas></canvas>${r3}</div>`;
+const TABS = `<div class="tabs"><button data-act="next" aria-label="Next preset">set</button><button data-act="toggle" aria-label="Start or pause">go</button><button data-act="reset" aria-label="Reset">rst</button></div>`;
+const PAPER = { eink: true, bg: "#d8d7cf", on: "#1d1d1b", off: "rgba(0,0,0,.032)", dim: "#86857e", pOn: "#1d1d1b", pOff: "rgba(0,0,0,.08)", n: 20, shape: "square", dot: .86, pad: .04 };
+
+const DEVICES = [
+  {
+    id: "portrait", name: "Portrait", diff: "shape", st: "linear-gradient(180deg,#cdc7bf,#ada69c)",
+    pitch: "The card turned upright, like a small photo frame. Minutes sit above seconds, so the digits get bigger in the same footprint.",
+    disp: { ...PAPER, layout: "stack", n: 14 },
+    init: { min: 30, state: "running", rem: 30 * 60 - 251 },
+    html: `<div class="shadow"></div><div class="stand"></div><div class="slab"></div>${TABS}${INK()}<div class="foot"><span>tik-tik-tik</span><span>P</span></div>`,
+    specs: [["Size", "54 × 86 × 6 mm"], ["Weight", "45 g"], ["Screen", "2.1 in e-ink, portrait"], ["Carry", "Wallet card slot"]],
+    how: "SET picks the next preset, GO starts and pauses, RST resets.",
+  },
+  {
+    id: "folio", name: "Folio", diff: "case", st: "linear-gradient(180deg,#c3b6a4,#a29380)",
+    pitch: "The original card in a felt folio. The cover folds back into a stand, and a magnetic strap keeps it shut in your bag.",
+    disp: { ...PAPER },
+    init: { min: 45, state: "running", rem: 45 * 60 - 1270 },
+    html: `<div class="shadow"></div><div class="cover"></div><div class="strap"></div><div class="slab"></div>${TABS}${INK()}<div class="tray"></div>`,
+    specs: [["Size", "96 × 64 × 12 mm closed"], ["Weight", "70 g with cover"], ["Body", "Wool felt cover, brass snap"], ["Carry", "Closes flat; screen protected"]],
+    how: "Same tabs as the original: SET, GO, RST along the top edge.",
+  },
+  {
+    id: "key", name: "Keyring", diff: "size", st: "radial-gradient(100% 90% at 50% 20%,#4a5b78,#2c3850)",
+    pitch: "A small version that lives on your keys, so it's always with you when you get to the desk. Bright orange so you can find it.",
+    disp: { ...PAPER, n: 12, pad: .02 },
+    init: { min: 15, state: "idle" },
+    html: `<div class="shadow"></div><div class="keyx"></div><div class="ring"></div><div class="slab"></div><span class="hole"></span>${TABS}${INK('<div class="r3"></div>')}<div class="foot"><span>tik-tik-tik</span><span>mini</span></div><div class="scale">54 mm</div>`,
+    specs: [["Size", "54 × 34 × 5 mm"], ["Weight", "18 g"], ["Screen", "1.0 in e-ink"], ["Carry", "Keyring, steel split ring"]],
+    how: "The three tabs work as on the original. It's small, so the preset list moves to the top line.",
+  },
+  {
+    id: "strip", name: "Strip", diff: "shape", st: "linear-gradient(180deg,#e0e3e6,#c3c8cc)",
+    pitch: "A long thin strip that leans against your monitor stand, below the screen. The time and the progress line read in one glance. The bottom edge is a ruler.",
+    disp: { ...PAPER, layout: "right", n: 24, progW: 40, pad: .05 },
+    init: { min: 50, state: "running", rem: 50 * 60 - 940 },
+    html: `<div class="shadow"></div><div class="mon"></div><div class="feet"><i></i><i></i></div><div class="slab"></div>${TABS}<div class="ink"><canvas></canvas></div><div class="ruler"></div>`,
+    specs: [["Size", "150 × 30 × 6 mm"], ["Weight", "40 g"], ["Screen", "4.2 in bar e-ink"], ["Carry", "Bookmark-thin; slips into a notebook"]],
+    how: "SET, GO and RST tabs on the top edge. The ruler is real: 10 cm marked in millimetres.",
+  },
+  {
+    id: "tent", name: "Tent", diff: "two screens", st: "repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 3px,transparent 3px 13px),linear-gradient(180deg,#5a4636,#3d2f24)",
+    pitch: "Folds into a tent with a screen on each side. You see the timer; the people around you see that you're focusing and when you'll be free.",
+    disp: { ...PAPER, n: 18 },
+    init: { min: 30, state: "running", rem: 30 * 60 - 612 },
+    extra: `<button type="button" class="turn" data-turn aria-pressed="false">↻ turn around</button><div class="v-tent-shadow"></div>`,
+    html: `<div class="side sl"></div><div class="side sr"></div>
+      <div class="face fa">${INK()}<div class="btnrow"><button data-act="next" aria-label="Next preset">set</button><button data-act="toggle" aria-label="Start or pause">go</button><button data-act="reset" aria-label="Reset">rst</button></div></div>
+      <div class="face fb"><div class="ink back"><b data-back="title">IN FOCUS</b><span data-back="line">free at 14:32</span></div><div class="foot"><span>tik-tik-tik</span></div></div>`,
+    specs: [["Size", "86 × 54 × 2 panels, hinged"], ["Weight", "75 g"], ["Screen", "2 × 2.1 in e-ink"], ["Carry", "Folds flat to 7 mm"]],
+    how: "Use the buttons under the front screen. Press “turn around” to see what your colleagues see. Their side shows the clock time you'll be free.",
+    update(u) {
+      const title = u.state === "running" || u.state === "paused" ? "IN FOCUS" : u.state === "done" ? "WRAPPING UP" : "AVAILABLE";
+      let line = "say hi";
+      if (u.state === "running") { const d = new Date(Date.now() + u.rem / SPEED * 1000); line = "free at " + pad2(d.getHours()) + ":" + pad2(d.getMinutes()); }
+      else if (u.state === "paused") line = "paused · " + fmt(u.rem) + " left";
+      else if (u.state === "done") line = "one minute";
+      const key = title + line;
+      if (key !== u.backKey) { u.backKey = key; u.root.querySelector('[data-back="title"]').textContent = title; u.root.querySelector('[data-back="line"]').textContent = line; }
+    },
+  },
+  {
+    id: "noir", name: "Noir", diff: "material", st: "linear-gradient(180deg,#dcd9d2,#bdb9b1)",
+    pitch: "Carbon-fibre body, a dark-mode e-ink panel with light dots, and a brushed steel stand. Calmer on a dark desk setup.",
+    disp: { ...PAPER, bg: "#222325", on: "#e3e1da", off: "rgba(255,255,255,.04)", dim: "#77766f", pOn: "#e3e1da", pOff: "rgba(255,255,255,.07)" },
+    init: { min: 10, state: "paused", rem: 388 },
+    html: `<div class="shadow"></div><div class="stand"></div><div class="slab"></div>${TABS}${INK()}<div class="foot"><span>tik-tik-tik</span><span>noir</span></div>`,
+    specs: [["Size", "86 × 54 × 6 mm"], ["Weight", "38 g"], ["Body", "Carbon fibre, steel stand"], ["Carry", "Wallet card slot"]],
+    how: "SET, GO, RST tabs on the top edge.",
+  },
+  {
+    id: "spectra", name: "Spectra", diff: "colour", st: "linear-gradient(180deg,#43474d,#2a2d31)",
+    pitch: "A three-colour e-ink panel: black, white and red. Red is used only for what needs a glance: the progress dots, the state and the chosen preset.",
+    disp: { ...PAPER, bg: "#e6e3da", on: "#1b1a18", pOn: "#b8352a", pOff: "rgba(0,0,0,.08)", dim: "#8a877f" },
+    init: { min: 15, state: "running", rem: 15 * 60 - 333 },
+    html: `<div class="shadow"></div><div class="stand"></div><div class="slab"></div>${TABS}${INK()}<div class="foot"><span>tik-tik-tik</span><span>B·W·R</span></div>`,
+    specs: [["Size", "86 × 54 × 6 mm"], ["Weight", "45 g"], ["Screen", "2.1 in black/white/red e-ink"], ["Carry", "Wallet card slot"]],
+    how: "SET, GO, RST along the top. The GO tab is red to match the screen.",
+  },
+  {
+    id: "glide", name: "Glide", diff: "controls", st: "linear-gradient(180deg,#a8bac8,#869bab)",
+    pitch: "No tabs. Slide your thumb along the touch strip to pick a preset, tap the screen to start or pause.",
+    disp: { ...PAPER },
+    init: { min: 5, state: "idle" },
+    html: `<div class="shadow"></div><div class="slab"></div>
+      <button class="ink" data-act="toggle" aria-label="Tap screen to start or pause">${R1}<canvas></canvas><div class="r3">tap screen to start</div></button>
+      <div class="labels">${ps((m, i, t) => `<span data-min="${m}" style="left:${(i / 6 * 100).toFixed(2)}%">${t}</span>`)}</div>
+      <div class="slider"><span class="thumb"></span>${ps((m, i) => `<button data-act="preset" data-min="${m}" style="left:calc(13px + ${i} * (100% - 26px) / 6)" aria-label="${m} minutes"></button>`)}</div>
+      <button class="rst" data-act="reset" aria-label="Reset">↺</button>
+      <div class="foot"><span>tik-tik-tik</span><span>glide</span></div>`,
+    specs: [["Size", "86 × 62 × 6 mm"], ["Weight", "48 g"], ["Controls", "Capacitive strip, tap-to-start screen"], ["Carry", "Smooth edges; nothing to snag"]],
+    how: "Click a stop on the strip to pick a preset. Click the screen to start or pause. ↺ resets.",
+  },
+  {
+    id: "dial", name: "Dial", diff: "screen", st: "linear-gradient(180deg,#bd7e60,#9a5f45)",
+    pitch: "A square card where the time left is a dotted disc that empties clockwise, with the exact time in the middle. You can read it from across the desk.",
+    disp: { ...PAPER, layout: "pie", pad: .02 },
+    init: { min: 60, state: "running", rem: 60 * 60 - 1450 },
+    html: `<div class="shadow"></div><div class="stand"></div><div class="slab"></div>${TABS}${INK()}<div class="foot"><span>tik-tik-tik</span><span>dial</span></div>`,
+    specs: [["Size", "70 × 78 × 6 mm"], ["Weight", "52 g"], ["Screen", "2.7 in square e-ink"], ["Carry", "Fits a jacket pocket"]],
+    how: "SET, GO, RST on the top edge. The disc covers the whole preset; at 60 min it's a full hour.",
+  },
+  {
+    id: "oak", name: "Oak", diff: "material + log", st: "radial-gradient(120% 90% at 50% 20%,#3d5c4f,#243a31)",
+    pitch: "Oak frame, brass stand and brass tabs. The bottom line keeps count of the timers you've finished today.",
+    disp: { ...PAPER },
+    init: { min: 15, state: "running", rem: 15 * 60 - 541, sessions: 3 },
+    html: `<div class="shadow"></div><div class="stand"></div><div class="slab"></div>${TABS}${INK('<div class="r3"><span>today</span><span class="sess" data-sess></span><span data-sesscount></span></div>')}<div class="foot"><span>tik-tik-tik</span><span>oak · brass</span></div>`,
+    specs: [["Size", "92 × 62 × 9 mm"], ["Weight", "60 g"], ["Body", "Solid oak, brass stand"], ["Carry", "Thicker; for a bag, not a wallet"]],
+    how: "SET, GO, RST on the brass tabs. Let a timer finish (try 600×) and today's count goes up by one.",
+    update(u) {
+      const s = u.sessions || 0, key = "s" + s;
+      if (key !== u.sessKey) { u.sessKey = key; u.root.querySelector("[data-sess]").textContent = "●".repeat(Math.min(s, 8)) + "○".repeat(Math.max(0, 8 - s)); u.root.querySelector("[data-sesscount]").textContent = s + " done"; }
+    },
+    onDone(u) { u.sessions = (u.sessions || 0) + 1; },
+  },
+];
+
+/* ---------- build ---------- */
+function noise(size, a) {
+  try {
+    const c = document.createElement("canvas"); c.width = c.height = size;
+    const x = c.getContext("2d"), img = x.createImageData(size, size);
+    for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() * 255 | 0; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = Math.random() * a * 255 | 0; }
+    x.putImageData(img, 0, 0); return `url(${c.toDataURL()})`;
+  } catch (e) { return "none"; }
+}
+document.documentElement.style.setProperty("--noise", noise(140, .3));
+
+document.getElementById("grid").innerHTML = DEVICES.map((d, i) => `<article class="card">
+  <div class="stage" style="--st:${d.st}"><span class="chip" data-chip>idle</span>${d.extra || ""}<div class="dev v-${d.id}" data-dev="${i}">${d.html}</div></div>
+  <div class="meta"><header><span class="no">04.${i + 1}</span><h2>${d.name}</h2><span class="diff">changes: ${d.diff}</span></header>
+    <p>${d.pitch}</p>
+    <dl>${d.specs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+    <p class="how"><b>Try it</b>${d.how}</p></div>
+</article>`).join("");
+
+/* ---------- timers ---------- */
+let SPEED = 1, SOUND = true, AC = null;
+const units = [];
+const STATE_LABEL = { idle: "ready", running: "running", paused: "paused", done: "time up" };
+const fmt = rem => { const s = Math.max(0, Math.ceil(rem - 1e-9)); return pad2(Math.floor(s / 60)) + ":" + pad2(s % 60); };
+
+document.querySelectorAll("[data-dev]").forEach(root => {
+  const def = DEVICES[+root.dataset.dev], init = def.init || {};
+  const stage = root.parentElement;
+  const u = { root, def, disp: def.disp, canvas: root.querySelector("canvas"), chip: stage.querySelector("[data-chip]"), min: init.min || 15, state: init.state || "idle", sessions: init.sessions };
+  u.rem = init.rem != null ? init.rem : u.min * 60;
+  root.addEventListener("click", e => {
+    const b = e.target.closest("[data-act]");
+    if (!b || !root.contains(b)) return;
+    act(u, b.dataset.act, b.dataset.min);
+  });
+  const turn = stage.querySelector("[data-turn]");
+  if (turn) turn.addEventListener("click", () => { const on = root.classList.toggle("turned"); turn.setAttribute("aria-pressed", String(on)); turn.textContent = on ? "↻ turn back" : "↻ turn around"; });
+  units.push(u); sync(u);
+});
+
+function act(u, a, m) {
+  ensureAudio();
+  if (a === "toggle") {
+    if (u.state === "running") u.state = "paused";
+    else if (u.state === "done") { u.state = "idle"; u.rem = u.min * 60; }
+    else u.state = "running";
+  } else if (a === "reset") { u.state = "idle"; u.rem = u.min * 60; }
+  else {
+    if (u.state === "running" || u.state === "paused") { flash(u); return; }
+    let i = PRESETS.indexOf(u.min);
+    if (a === "next") i = (i + 1) % 7; else if (a === "prev") i = (i + 6) % 7; else i = PRESETS.indexOf(+m);
+    u.min = PRESETS[i]; u.rem = u.min * 60; u.state = "idle";
+  }
+  sync(u);
+}
+function flash(u) {
+  u.root.classList.remove("flash"); void u.root.offsetWidth; u.root.classList.add("flash");
+  clearTimeout(u.ft); u.ft = setTimeout(() => u.root.classList.remove("flash"), 1000);
+}
+function sync(u) {
+  const r = u.root;
+  r.dataset.state = u.state;
+  r.style.setProperty("--idx", PRESETS.indexOf(u.min));
+  r.querySelectorAll("[data-min]").forEach(el => el.classList.toggle("sel", +el.dataset.min === u.min));
+  if (u.chip) { u.chip.textContent = STATE_LABEL[u.state] + " · " + u.min + " min"; u.chip.dataset.s = u.state; }
+  r.querySelectorAll('[data-label="state"]').forEach(el => el.textContent = (u.state === "running" ? "▶ " : u.state === "paused" ? "❚❚ " : u.state === "done" ? "■ " : "") + STATE_LABEL[u.state]);
+  r.querySelectorAll('[data-label="min"]').forEach(el => el.textContent = u.min + " min");
+}
+
+/* e-ink renderer: redraws only when the second, state or preset changes; flashes on a mode change */
+function draw(u, t) {
+  const o = u.disp, c = u.canvas; if (!c) return;
+  const w = c.clientWidth, h = c.clientHeight; if (!w || !h) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), W = Math.round(w * dpr), H = Math.round(h * dpr);
+  if (c.width !== W || c.height !== H) { c.width = W; c.height = H; u.last = ""; }
+  const txt = fmt(u.rem), total = u.min * 60, frac = total ? Math.max(0, u.rem / total) : 1;
+  const major = u.state + "|" + u.min;
+  if (u.major !== major) { if (u.major !== undefined) u.flashUntil = t + 180; u.major = major; }
+  const inv = t < (u.flashUntil || 0) || (u.state === "done" && Math.floor(t / 700) % 2 === 1);
+  const key = txt + major + inv + W + H;
+  if (key === u.last) return; u.last = key;
+
+  const ctx = u.ctx || (u.ctx = c.getContext("2d"));
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = inv ? o.on : o.bg; ctx.fillRect(0, 0, w, h);
+  const dd = o.dot || .86, cg = .625, psz = o.ps || .5, n = o.n || 20, lay = o.layout || "below";
+  const lines = lay === "stack" ? [txt.slice(0, 2), txt.slice(3)] : [txt];
+  const lineW = l => { let k = 0; for (const ch of l) k += FONT[ch][0].length; return k + (l.length - 1) * cg - (1 - dd); };
+  const tws = lines.map(lineW), tw = Math.max(...tws), lg = 1.8;
+  const th = lines.length * 7 + (lines.length - 1) * lg - (1 - dd);
+  let cw, chh, r0 = 0, r1 = 0;
+  if (lay === "below" || lay === "stack") { cw = tw; chh = th + 2.2 + psz; }
+  else if (lay === "right") { cw = tw + 2.5 + (o.progW || 20); chh = th; }
+  else { r0 = tw / 2 + 1.4; r1 = r0 + 7; cw = chh = 2 * r1; }
+  const pad = o.pad ?? .05;
+  const s = Math.min(w * (1 - 2 * pad) / cw, h * (1 - 2 * pad) / chh);
+  const ox = (w - cw * s) / 2, oy = (h - chh * s) / 2;
+  let tx = ox, ty = oy;
+  if (lay === "pie") { tx = w / 2 - tw * s / 2; ty = h / 2 - th * s / 2; }
+
+  const on = new Path2D(), off = new Path2D(), pon = new Path2D(), poff = new Path2D();
+  const add = (p, x, y, z) => p.rect(x, y, z, z);
+  lines.forEach((line, li) => {
+    let x = tx + (tw - tws[li]) * s / 2;
+    const y0 = ty + li * (7 + lg) * s;
+    for (const ch of line) {
+      const g = FONT[ch];
+      for (let r = 0; r < 7; r++) for (let k = 0; k < g[r].length; k++) add(g[r][k] === "1" ? on : off, x + k * s, y0 + r * s, dd * s);
+      x += (g[0].length + cg) * s;
+    }
+  });
+  const lit = Math.ceil(frac * n - 1e-6), pd = psz * s;
+  if (lay === "pie") {
+    const cx = w / 2, cy = h / 2, lim = Math.ceil(r1);
+    for (let gy = -lim; gy <= lim; gy++) for (let gx = -lim; gx <= lim; gx++) {
+      const d = Math.hypot(gx, gy);
+      if (d > r1 - .5 || d < r0 + .6) continue;
+      let a = Math.atan2(gx, -gy); if (a < 0) a += Math.PI * 2;
+      add(a <= frac * Math.PI * 2 && frac > 0 ? pon : poff, cx + gx * s - dd * s / 2, cy + gy * s - dd * s / 2, dd * s);
+    }
+  } else {
+    for (let i = 0; i < n; i++) {
+      let px, py;
+      if (lay === "right") { const x0 = ox + (tw + 2.5) * s, wd = (o.progW || 20) * s; px = x0 + i * (wd - pd) / (n - 1); py = oy + th * s / 2 - pd / 2; }
+      else { px = ox + i * (cw * s - pd) / (n - 1); py = oy + (th + 2.2) * s; }
+      add(i < lit ? pon : poff, px, py, pd);
+    }
+  }
+  const paused = u.state === "paused";
+  if (!inv) { ctx.fillStyle = o.off; ctx.fill(off); ctx.fillStyle = o.pOff || o.off; ctx.fill(poff); }
+  ctx.fillStyle = inv ? o.bg : paused ? o.dim : o.on; ctx.fill(on);
+  ctx.fillStyle = inv ? o.bg : paused ? o.dim : (o.pOn || o.on); ctx.fill(pon);
+}
+
+/* ---------- sound ---------- */
+function ensureAudio() {
+  try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch (e) { AC = null; }
+}
+function bell(t0, f) {
+  [[1, .22], [2.76, .07], [5.4, .025]].forEach(([m, a]) => {
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = "sine"; o.frequency.value = f * m;
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(a, t0 + .01); g.gain.exponentialRampToValueAtTime(.0001, t0 + 1.8 / m ** .3);
+    o.connect(g).connect(AC.destination); o.start(t0); o.stop(t0 + 2);
+  });
+}
+function chime() {
+  if (!SOUND || !AC || AC.state !== "running") return;
+  const t = AC.currentTime + .02;
+  [[0, 1318.5], [.22, 987.8], [1.1, 1318.5], [1.32, 987.8]].forEach(([d, f]) => bell(t + d, f));
+}
+
+/* ---------- loop ---------- */
+let prev = performance.now();
+function frame(t) {
+  const dt = Math.max(0, (t - prev) / 1000); prev = t;
+  for (const u of units) {
+    if (u.state === "running") {
+      u.rem -= dt * SPEED;
+      if (u.rem <= 0) { u.rem = 0; u.state = "done"; if (u.def.onDone) u.def.onDone(u); sync(u); chime(); }
+    }
+    if (u.def.update) u.def.update(u);
+    draw(u, t);
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+function seg(id, attr, apply) {
+  const el = document.getElementById(id);
+  el.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    el.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    apply(b.dataset[attr]);
+  });
+}
+seg("speed", "speed", v => { SPEED = +v; });
+seg("sound", "sound", v => { SOUND = v === "1"; if (SOUND) ensureAudio(); });
+</script>
